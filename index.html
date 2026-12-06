@@ -1620,7 +1620,7 @@
             display: none !important;
         }
 
-        /* 순위 표시: JPG에서도 즉시 구분되는 정적 대형 아이콘 */
+        /* 순위 표시: 우승 / 준우승 텍스트 배지 */
         .group-rank-strip {
             min-height: 96px !important;
             margin-bottom: 12px !important;
@@ -1631,230 +1631,57 @@
             min-height: 96px !important;
         }
 
-        .rank-trophy {
-            position: relative;
+        .group-rank-strip-cell {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .rank-label {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 92px;
-            height: 92px;
-            border-radius: 50%;
-            isolation: isolate;
-            transform: none !important;
-            animation: none !important;
-        }
-
-        .rank-trophy-icon {
-            position: relative;
-            z-index: 2;
-            display: inline-block;
+            min-width: 128px;
+            min-height: 58px;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 30px;
             line-height: 1;
-            animation: none !important;
-            transform: none !important;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            white-space: nowrap;
+            box-shadow: 0 8px 18px rgba(31, 41, 55, .12);
         }
 
-        .rank-trophy-glow {
-            position: absolute;
-            inset: 4px;
-            z-index: 1;
-            border-radius: 50%;
-            animation: none !important;
-            transform: none !important;
-        }
-
-        /* 1위: 큰 골드 트로피 + 진한 골드 링 */
-        .trophy-winner {
-            width: 96px;
-            height: 96px;
-        }
-
-        .trophy-winner .rank-trophy-icon {
-            font-size: 66px;
-            filter:
-                drop-shadow(0 4px 0 rgba(142, 100, 0, .14))
-                drop-shadow(0 8px 10px rgba(169, 126, 0, .22));
-        }
-
-        .trophy-winner .rank-trophy-glow {
-            background: radial-gradient(
-                circle,
-                #fff9d7 0%,
-                #fff1a8 58%,
-                #ffe16a 100%
-            );
-            border: 4px solid #e1b400;
+        .rank-winner {
+            color: #6b5100;
+            background: linear-gradient(180deg, #fff7cd 0%, #ffe590 100%);
+            border: 3px solid #dcb000;
             box-shadow:
-                0 0 0 5px rgba(255, 193, 7, .13),
-                0 8px 18px rgba(170, 127, 0, .14);
+                0 0 0 4px rgba(255, 193, 7, .12),
+                0 8px 18px rgba(164, 124, 0, .12);
         }
 
-        /* 2위: 큰 은메달 + 실버 링 */
-        .trophy-runner {
-            width: 88px;
-            height: 88px;
-        }
-
-        .trophy-runner .rank-trophy-icon {
-            font-size: 60px;
-            filter:
-                grayscale(1)
-                saturate(0)
-                brightness(1.22)
-                contrast(.92)
-                drop-shadow(0 4px 0 rgba(73, 80, 87, .10))
-                drop-shadow(0 7px 10px rgba(73, 80, 87, .16));
-        }
-
-        .trophy-runner .rank-trophy-glow {
-            background: radial-gradient(
-                circle,
-                #ffffff 0%,
-                #eef1f4 42%,
-                #cfd5db 72%,
-                #aeb6bf 100%
-            );
-            border: 4px solid #8f99a3;
+        .rank-runner {
+            color: #495057;
+            background: linear-gradient(180deg, #ffffff 0%, #edf1f4 55%, #d8dee4 100%);
+            border: 3px solid #9ba4ad;
             box-shadow:
-                inset 0 0 0 2px rgba(255,255,255,.65),
                 0 0 0 4px rgba(108, 117, 125, .10),
-                0 7px 16px rgba(73, 80, 87, .12);
+                0 8px 18px rgba(73, 80, 87, .10);
         }
 
-        /* JPG 저장에서도 같은 크기로 또렷하게 유지 */
-        .print-record .rank-trophy,
-        .print-record .trophy-winner {
-            width: 96px;
-            height: 96px;
+        .print-record .rank-label {
+            min-width: 136px;
+            min-height: 62px;
+            padding: 10px 20px;
+            font-size: 32px;
         }
-
-        .print-record .trophy-runner {
-            width: 88px;
-            height: 88px;
-        }
-
-        .print-record .trophy-winner .rank-trophy-icon {
-            font-size: 66px;
-        }
-
-        .print-record .trophy-runner .rank-trophy-icon {
-            font-size: 58px;
-        }
-
-
-        @media (max-width: 900px) {
-            body { padding: 10px; }
-
-            .main-score-card,
-            .record-group-card {
-                aspect-ratio: auto;
-                min-height: 0;
-                padding: 14px;
-            }
-
-            .main-score-table th,
-            .main-score-table td,
-            .group-score-table th,
-            .group-score-table td {
-                font-size: 15px;
-                padding: 8px 5px;
-            }
-
-            .main-score-table thead th,
-            .group-score-table thead th,
-            .main-score-table .team-name,
-            .group-score-table .team-name {
-                font-size: 16px;
-            }
-
-            .score-val {
-                font-size: 17px;
-            }
-
-            .final-score-label,
-            .print-record .final-score-label {
-                font-size: 22px !important;
-            }
-
-            .final-score-chip,
-            .print-record .final-score-chip {
-                min-width: 72px !important;
-                font-size: 20px !important;
-            }
-
-            .header-area,
-            .header-bottom,
-            .history-topbar,
-            .print-toolbar {
-                flex-direction: column;
-                align-items: stretch;
-                text-align: center;
-            }
-
-            .header-actions,
-            .toolbar-actions {
-                justify-content: stretch;
-            }
-
-            .header-actions .btn,
-            .toolbar-actions .btn {
-                flex: 1 1 auto;
-            }
-
-            .controls {
-                flex-direction: column;
-            }
-
-            .history-toolbar {
-                align-items: stretch;
-            }
-
-            .selection-info {
-                flex-basis: 100%;
-            }
-
-            .record-group-grid,
-            .main-score-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .main-score-logo-wrap {
-                min-height: 76px;
-                padding: 10px 12px;
-            }
-
-            .main-score-logo {
-                max-width: 72% !important;
-                max-height: 58px !important;
-            }
-
-            .main-score-logo-wrap,
-            .record-group-logo-wrap {
-                min-height: 78px !important;
-                padding: 8px 10px !important;
-            }
-
-            .record-group-logo {
-                max-width: 72% !important;
-                max-height: 56px !important;
-            }
-
-            .rank-trophy,
-            .trophy-winner {
-                width: 68px;
-                height: 68px;
-            }
-
-            .trophy-runner {
-                width: 62px;
-                height: 62px;
-            }
-
-            .trophy-winner .rank-trophy-icon {
-                font-size: 46px;
-            }
-
-            .trophy-runner .rank-trophy-icon {
-                font-size: 43px;
+            .rank-label {
+                min-width: 92px;
+                min-height: 42px;
+                padding: 7px 12px;
+                font-size: 20px;
             }
 
             .group-rank-strip,
@@ -2495,10 +2322,7 @@
                         if (rank === 'winner') {
                             return `
                                 <div class="group-rank-strip-cell">
-                                    <span class="rank-trophy trophy-winner" title="우승">
-                                        <span class="rank-trophy-glow"></span>
-                                        <span class="rank-trophy-icon">🏆</span>
-                                    </span>
+                                    <span class="rank-label rank-winner" title="우승">우승</span>
                                 </div>
                             `;
                         }
@@ -2506,10 +2330,7 @@
                         if (rank === 'runner') {
                             return `
                                 <div class="group-rank-strip-cell">
-                                    <span class="rank-trophy trophy-runner" title="준우승">
-                                        <span class="rank-trophy-glow"></span>
-                                        <span class="rank-trophy-icon">🏆</span>
-                                    </span>
+                                    <span class="rank-label rank-runner" title="준우승">준우승</span>
                                 </div>
                             `;
                         }
