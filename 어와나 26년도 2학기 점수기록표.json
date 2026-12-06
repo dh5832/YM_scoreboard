@@ -1,0 +1,1128 @@
+{
+  "app": "dongju-scoreboard",
+  "schemaVersion": 2,
+  "exportedAt": "2026-12-06T12:36:23.257Z",
+  "current": [
+    {
+      "name": "출석",
+      "isDefault": true,
+      "scores": {
+        "redJ": 400,
+        "blueJ": 300,
+        "greenJ": 500,
+        "redT": 500,
+        "blueT": 500,
+        "greenT": 700
+      }
+    },
+    {
+      "name": "단복착용",
+      "isDefault": true,
+      "scores": {
+        "redJ": 300,
+        "blueJ": 300,
+        "greenJ": 300,
+        "redT": 500,
+        "blueT": 300,
+        "greenT": 400
+      }
+    },
+    {
+      "name": "핸드북",
+      "isDefault": true,
+      "scores": {
+        "redJ": 0,
+        "blueJ": 200,
+        "greenJ": 200,
+        "redT": 1600,
+        "blueT": 200,
+        "greenT": 600
+      }
+    },
+    {
+      "name": "암송",
+      "isDefault": true,
+      "scores": {
+        "redJ": 600,
+        "blueJ": 0,
+        "greenJ": 800,
+        "redT": 9800,
+        "blueT": 800,
+        "greenT": 8200
+      }
+    },
+    {
+      "name": "성경읽기",
+      "isDefault": true,
+      "scores": {
+        "redJ": 300,
+        "blueJ": 300,
+        "greenJ": 300,
+        "redT": 0,
+        "blueT": 0,
+        "greenT": 0
+      }
+    },
+    {
+      "name": "인터렉션",
+      "isDefault": true,
+      "scores": {
+        "redJ": 0,
+        "blueJ": 0,
+        "greenJ": 0,
+        "redT": 0,
+        "blueT": 0,
+        "greenT": 0
+      }
+    },
+    {
+      "name": "추가점수",
+      "isDefault": true,
+      "scores": {
+        "redJ": 0,
+        "blueJ": 0,
+        "greenJ": 0,
+        "redT": 0,
+        "blueT": 0,
+        "greenT": 0
+      }
+    }
+  ],
+  "interaction": {
+    "red": 0,
+    "blue": 0,
+    "green": 0
+  },
+  "history": [
+    {
+      "id": "e1ace0a2-4c25-43a9-9973-2a465cd4b46e",
+      "savedAt": "2026-12-06T12:36:17.922Z",
+      "teamData": [
+        {
+          "name": "출석",
+          "isDefault": true,
+          "scores": {
+            "redJ": 400,
+            "blueJ": 300,
+            "greenJ": 500,
+            "redT": 500,
+            "blueT": 500,
+            "greenT": 700
+          }
+        },
+        {
+          "name": "단복착용",
+          "isDefault": true,
+          "scores": {
+            "redJ": 300,
+            "blueJ": 300,
+            "greenJ": 300,
+            "redT": 500,
+            "blueT": 300,
+            "greenT": 400
+          }
+        },
+        {
+          "name": "핸드북",
+          "isDefault": true,
+          "scores": {
+            "redJ": 0,
+            "blueJ": 200,
+            "greenJ": 200,
+            "redT": 1600,
+            "blueT": 200,
+            "greenT": 600
+          }
+        },
+        {
+          "name": "암송",
+          "isDefault": true,
+          "scores": {
+            "redJ": 600,
+            "blueJ": 0,
+            "greenJ": 800,
+            "redT": 9800,
+            "blueT": 800,
+            "greenT": 8200
+          }
+        },
+        {
+          "name": "성경읽기",
+          "isDefault": true,
+          "scores": {
+            "redJ": 300,
+            "blueJ": 300,
+            "greenJ": 300,
+            "redT": 0,
+            "blueT": 0,
+            "greenT": 0
+          }
+        },
+        {
+          "name": "인터렉션",
+          "isDefault": true,
+          "scores": {
+            "redJ": 0,
+            "blueJ": 0,
+            "greenJ": 0,
+            "redT": 0,
+            "blueT": 0,
+            "greenT": 0
+          }
+        },
+        {
+          "name": "추가점수",
+          "isDefault": true,
+          "scores": {
+            "redJ": 0,
+            "blueJ": 0,
+            "greenJ": 0,
+            "redT": 0,
+            "blueT": 0,
+            "greenT": 0
+          }
+        }
+      ],
+      "bottomData": {
+        "red": 0,
+        "blue": 0,
+        "green": 0
+      },
+      "totals": {
+        "redJ": 1600,
+        "blueJ": 1100,
+        "greenJ": 2100,
+        "redT": 12400,
+        "blueT": 1800,
+        "greenT": 9900
+      }
+    },
+    {
+      "id": "37c695b7-177b-46a7-b548-84fcc414252b",
+      "savedAt": "2026-11-22T04:38:05.980Z",
+      "teamData": [
+        {
+          "name": "출석",
+          "isDefault": true,
+          "scores": {
+            "redJ": 200,
+            "blueJ": 600,
+            "greenJ": 400,
+            "redT": 500,
+            "blueT": 600,
+            "greenT": 500
+          }
+        },
+        {
+          "name": "단복착용",
+          "isDefault": true,
+          "scores": {
+            "redJ": 200,
+            "blueJ": 600,
+            "greenJ": 300,
+            "redT": 500,
+            "blueT": 500,
+            "greenT": 500
+          }
+        },
+        {
+          "name": "핸드북",
+          "isDefault": true,
+          "scores": {
+            "redJ": 800,
+            "blueJ": 1600,
+            "greenJ": 600,
+            "redT": 2000,
+            "blueT": 1600,
+            "greenT": 1800
+          }
+        },
+        {
+          "name": "암송",
+          "isDefault": true,
+          "scores": {
+            "redJ": 1200,
+            "blueJ": 1800,
+            "greenJ": 1600,
+            "redT": 2400,
+            "blueT": 1200,
+            "greenT": 2000
+          }
+        },
+        {
+          "name": "성경읽기",
+          "isDefault": true,
+          "scores": {
+            "redJ": 300,
+            "blueJ": 0,
+            "greenJ": 0,
+            "redT": 0,
+            "blueT": 0,
+            "greenT": 0
+          }
+        },
+        {
+          "name": "인터렉션",
+          "isDefault": true,
+          "scores": {
+            "redJ": 1000,
+            "blueJ": 600,
+            "greenJ": 200,
+            "redT": 1000,
+            "blueT": 600,
+            "greenT": 200
+          }
+        },
+        {
+          "name": "추가점수",
+          "isDefault": true,
+          "scores": {
+            "redJ": 0,
+            "blueJ": 0,
+            "greenJ": 0,
+            "redT": 0,
+            "blueT": 0,
+            "greenT": 0
+          }
+        }
+      ],
+      "bottomData": {
+        "red": 1200,
+        "blue": 800,
+        "green": 400
+      },
+      "totals": {
+        "redJ": 3700,
+        "blueJ": 5200,
+        "greenJ": 3100,
+        "redT": 6400,
+        "blueT": 4500,
+        "greenT": 5000
+      }
+    },
+    {
+      "id": "9aa24f01-c61a-46e6-b214-d49db429c7cf",
+      "savedAt": "2026-11-15T04:50:10.374Z",
+      "teamData": [
+        {
+          "name": "출석",
+          "isDefault": true,
+          "scores": {
+            "redJ": 100,
+            "blueJ": 500,
+            "greenJ": 600,
+            "redT": 400,
+            "blueT": 500,
+            "greenT": 400
+          }
+        },
+        {
+          "name": "단복착용",
+          "isDefault": true,
+          "scores": {
+            "redJ": 100,
+            "blueJ": 400,
+            "greenJ": 500,
+            "redT": 300,
+            "blueT": 300,
+            "greenT": 400
+          }
+        },
+        {
+          "name": "핸드북",
+          "isDefault": true,
+          "scores": {
+            "redJ": 200,
+            "blueJ": 400,
+            "greenJ": 400,
+            "redT": 1000,
+            "blueT": 1200,
+            "greenT": 1200
+          }
+        },
+        {
+          "name": "암송",
+          "isDefault": true,
+          "scores": {
+            "redJ": 200,
+            "blueJ": 800,
+            "greenJ": 1200,
+            "redT": 1000,
+            "blueT": 1800,
+            "greenT": 800
+          }
+        },
+        {
+          "name": "성경읽기",
+          "isDefault": true,
+          "scores": {
+            "redJ": 200,
+            "blueJ": 300,
+            "greenJ": 0,
+            "redT": 1500,
+            "blueT": 1800,
+            "greenT": 1500
+          }
+        },
+        {
+          "name": "인터렉션",
+          "isDefault": true,
+          "scores": {
+            "redJ": 600,
+            "blueJ": 1000,
+            "greenJ": 1000,
+            "redT": 600,
+            "blueT": 1000,
+            "greenT": 1000
+          }
+        },
+        {
+          "name": "추가점수",
+          "isDefault": true,
+          "scores": {
+            "redJ": 0,
+            "blueJ": 0,
+            "greenJ": 0,
+            "redT": 0,
+            "blueT": 0,
+            "greenT": 0
+          }
+        }
+      ],
+      "bottomData": {
+        "red": 0,
+        "blue": 0,
+        "green": 0
+      },
+      "totals": {
+        "redJ": 1400,
+        "blueJ": 3400,
+        "greenJ": 3700,
+        "redT": 4800,
+        "blueT": 6600,
+        "greenT": 5300
+      }
+    },
+    {
+      "id": "03372225-7b6e-4141-abf4-6166a0802338",
+      "savedAt": "2026-11-08T04:51:41.416Z",
+      "teamData": [
+        {
+          "name": "출석",
+          "isDefault": true,
+          "scores": {
+            "redJ": 300,
+            "blueJ": 500,
+            "greenJ": 400,
+            "redT": 400,
+            "blueT": 600,
+            "greenT": 700
+          }
+        },
+        {
+          "name": "단복착용",
+          "isDefault": true,
+          "scores": {
+            "redJ": 300,
+            "blueJ": 500,
+            "greenJ": 400,
+            "redT": 400,
+            "blueT": 500,
+            "greenT": 700
+          }
+        },
+        {
+          "name": "핸드북",
+          "isDefault": true,
+          "scores": {
+            "redJ": 1000,
+            "blueJ": 1000,
+            "greenJ": 400,
+            "redT": 1400,
+            "blueT": 1200,
+            "greenT": 1400
+          }
+        },
+        {
+          "name": "암송",
+          "isDefault": true,
+          "scores": {
+            "redJ": 1000,
+            "blueJ": 1000,
+            "greenJ": 800,
+            "redT": 1000,
+            "blueT": 0,
+            "greenT": 1600
+          }
+        },
+        {
+          "name": "성경읽기",
+          "isDefault": true,
+          "scores": {
+            "redJ": 600,
+            "blueJ": 300,
+            "greenJ": 300,
+            "redT": 1200,
+            "blueT": 1800,
+            "greenT": 600
+          }
+        },
+        {
+          "name": "인터렉션",
+          "isDefault": true,
+          "scores": {
+            "redJ": 600,
+            "blueJ": 200,
+            "greenJ": 1000,
+            "redT": 600,
+            "blueT": 200,
+            "greenT": 1000
+          }
+        },
+        {
+          "name": "추가점수",
+          "isDefault": true,
+          "scores": {
+            "redJ": 0,
+            "blueJ": 0,
+            "greenJ": 0,
+            "redT": 0,
+            "blueT": 0,
+            "greenT": 0
+          }
+        }
+      ],
+      "bottomData": {
+        "red": 1600,
+        "blue": 400,
+        "green": 2200
+      },
+      "totals": {
+        "redJ": 3800,
+        "blueJ": 3500,
+        "greenJ": 3300,
+        "redT": 5000,
+        "blueT": 4300,
+        "greenT": 6000
+      }
+    },
+    {
+      "id": "68a5485f-a0d6-4a30-8aba-36741fc037a4",
+      "savedAt": "2026-11-01T04:32:23.819Z",
+      "teamData": [
+        {
+          "name": "출석",
+          "isDefault": true,
+          "scores": {
+            "redJ": 300,
+            "blueJ": 500,
+            "greenJ": 600,
+            "redT": 400,
+            "blueT": 500,
+            "greenT": 600
+          }
+        },
+        {
+          "name": "단복착용",
+          "isDefault": true,
+          "scores": {
+            "redJ": 300,
+            "blueJ": 300,
+            "greenJ": 500,
+            "redT": 400,
+            "blueT": 500,
+            "greenT": 600
+          }
+        },
+        {
+          "name": "핸드북",
+          "isDefault": true,
+          "scores": {
+            "redJ": 400,
+            "blueJ": 600,
+            "greenJ": 200,
+            "redT": 800,
+            "blueT": 800,
+            "greenT": 1000
+          }
+        },
+        {
+          "name": "암송",
+          "isDefault": true,
+          "scores": {
+            "redJ": 800,
+            "blueJ": 1000,
+            "greenJ": 1200,
+            "redT": 1000,
+            "blueT": 1000,
+            "greenT": 2800
+          }
+        },
+        {
+          "name": "성경읽기",
+          "isDefault": true,
+          "scores": {
+            "redJ": 600,
+            "blueJ": 300,
+            "greenJ": 0,
+            "redT": 0,
+            "blueT": 1500,
+            "greenT": 900
+          }
+        },
+        {
+          "name": "인터렉션",
+          "isDefault": true,
+          "scores": {
+            "redJ": 1000,
+            "blueJ": 600,
+            "greenJ": 1000,
+            "redT": 1000,
+            "blueT": 600,
+            "greenT": 1000
+          }
+        },
+        {
+          "name": "추가점수",
+          "isDefault": true,
+          "scores": {
+            "redJ": 0,
+            "blueJ": 0,
+            "greenJ": 0,
+            "redT": 0,
+            "blueT": 0,
+            "greenT": 0
+          }
+        }
+      ],
+      "bottomData": {
+        "red": 1200,
+        "blue": 1000,
+        "green": 1200
+      },
+      "totals": {
+        "redJ": 3400,
+        "blueJ": 3300,
+        "greenJ": 3500,
+        "redT": 3600,
+        "blueT": 4900,
+        "greenT": 6900
+      }
+    },
+    {
+      "id": "7025854e-cf56-4a9d-a15d-a3131af7d927",
+      "savedAt": "2026-10-25T04:50:11.495Z",
+      "teamData": [
+        {
+          "name": "출석",
+          "isDefault": true,
+          "scores": {
+            "redJ": 400,
+            "blueJ": 500,
+            "greenJ": 600,
+            "redT": 300,
+            "blueT": 400,
+            "greenT": 600
+          }
+        },
+        {
+          "name": "단복착용",
+          "isDefault": true,
+          "scores": {
+            "redJ": 300,
+            "blueJ": 400,
+            "greenJ": 400,
+            "redT": 300,
+            "blueT": 400,
+            "greenT": 500
+          }
+        },
+        {
+          "name": "핸드북",
+          "isDefault": true,
+          "scores": {
+            "redJ": 400,
+            "blueJ": 600,
+            "greenJ": 400,
+            "redT": 800,
+            "blueT": 400,
+            "greenT": 600
+          }
+        },
+        {
+          "name": "암송",
+          "isDefault": true,
+          "scores": {
+            "redJ": 1000,
+            "blueJ": 1000,
+            "greenJ": 1000,
+            "redT": 4800,
+            "blueT": 800,
+            "greenT": 10200
+          }
+        },
+        {
+          "name": "성경읽기",
+          "isDefault": true,
+          "scores": {
+            "redJ": 1200,
+            "blueJ": 300,
+            "greenJ": 900,
+            "redT": 1200,
+            "blueT": 1200,
+            "greenT": 2100
+          }
+        },
+        {
+          "name": "인터렉션",
+          "isDefault": true,
+          "scores": {
+            "redJ": 600,
+            "blueJ": 1000,
+            "greenJ": 600,
+            "redT": 600,
+            "blueT": 1000,
+            "greenT": 600
+          }
+        },
+        {
+          "name": "추가점수",
+          "isDefault": true,
+          "scores": {
+            "redJ": 0,
+            "blueJ": 100,
+            "greenJ": 0,
+            "redT": 0,
+            "blueT": 0,
+            "greenT": 0
+          }
+        }
+      ],
+      "bottomData": {
+        "red": 800,
+        "blue": 1200,
+        "green": 800
+      },
+      "totals": {
+        "redJ": 3900,
+        "blueJ": 3900,
+        "greenJ": 3900,
+        "redT": 8000,
+        "blueT": 4200,
+        "greenT": 14600
+      }
+    },
+    {
+      "id": "195803b3-6617-4551-b87f-54f2b384b7ad",
+      "savedAt": "2026-10-04T04:49:28.646Z",
+      "teamData": [
+        {
+          "name": "출석",
+          "isDefault": true,
+          "scores": {
+            "redJ": 400,
+            "blueJ": 600,
+            "greenJ": 600,
+            "redT": 500,
+            "blueT": 500,
+            "greenT": 500
+          }
+        },
+        {
+          "name": "단복착용",
+          "isDefault": true,
+          "scores": {
+            "redJ": 300,
+            "blueJ": 600,
+            "greenJ": 500,
+            "redT": 500,
+            "blueT": 400,
+            "greenT": 400
+          }
+        },
+        {
+          "name": "핸드북",
+          "isDefault": true,
+          "scores": {
+            "redJ": 800,
+            "blueJ": 400,
+            "greenJ": 400,
+            "redT": 2400,
+            "blueT": 2000,
+            "greenT": 1400
+          }
+        },
+        {
+          "name": "암송",
+          "isDefault": true,
+          "scores": {
+            "redJ": 800,
+            "blueJ": 1200,
+            "greenJ": 1000,
+            "redT": 2600,
+            "blueT": 1200,
+            "greenT": 2400
+          }
+        },
+        {
+          "name": "성경읽기",
+          "isDefault": true,
+          "scores": {
+            "redJ": 300,
+            "blueJ": 600,
+            "greenJ": 600,
+            "redT": 3300,
+            "blueT": 3000,
+            "greenT": 1800
+          }
+        },
+        {
+          "name": "인터렉션",
+          "isDefault": true,
+          "scores": {
+            "redJ": 1000,
+            "blueJ": 600,
+            "greenJ": 600,
+            "redT": 1000,
+            "blueT": 600,
+            "greenT": 600
+          }
+        },
+        {
+          "name": "추가점수",
+          "isDefault": true,
+          "scores": {
+            "redJ": 0,
+            "blueJ": 0,
+            "greenJ": 0,
+            "redT": 200,
+            "blueT": 0,
+            "greenT": 0
+          }
+        }
+      ],
+      "bottomData": {
+        "red": 2200,
+        "blue": 2000,
+        "green": 2000
+      },
+      "totals": {
+        "redJ": 3600,
+        "blueJ": 4000,
+        "greenJ": 3700,
+        "redT": 10500,
+        "blueT": 7700,
+        "greenT": 7100
+      }
+    },
+    {
+      "id": "d0f719e8-c9fa-4664-8ae3-4e2e500b8c12",
+      "savedAt": "2026-09-20T04:46:32.151Z",
+      "teamData": [
+        {
+          "name": "출석",
+          "isDefault": true,
+          "scores": {
+            "redJ": 300,
+            "blueJ": 600,
+            "greenJ": 500,
+            "redT": 500,
+            "blueT": 400,
+            "greenT": 700
+          }
+        },
+        {
+          "name": "단복착용",
+          "isDefault": true,
+          "scores": {
+            "redJ": 100,
+            "blueJ": 600,
+            "greenJ": 500,
+            "redT": 500,
+            "blueT": 400,
+            "greenT": 700
+          }
+        },
+        {
+          "name": "핸드북",
+          "isDefault": true,
+          "scores": {
+            "redJ": 400,
+            "blueJ": 600,
+            "greenJ": 200,
+            "redT": 1200,
+            "blueT": 1000,
+            "greenT": 1400
+          }
+        },
+        {
+          "name": "암송",
+          "isDefault": true,
+          "scores": {
+            "redJ": 800,
+            "blueJ": 1200,
+            "greenJ": 800,
+            "redT": 1200,
+            "blueT": 1000,
+            "greenT": 1600
+          }
+        },
+        {
+          "name": "성경읽기",
+          "isDefault": true,
+          "scores": {
+            "redJ": 900,
+            "blueJ": 600,
+            "greenJ": 600,
+            "redT": 1800,
+            "blueT": 1500,
+            "greenT": 2100
+          }
+        },
+        {
+          "name": "인터렉션",
+          "isDefault": true,
+          "scores": {
+            "redJ": 600,
+            "blueJ": 1000,
+            "greenJ": 200,
+            "redT": 600,
+            "blueT": 1000,
+            "greenT": 200
+          }
+        },
+        {
+          "name": "추가점수",
+          "isDefault": true,
+          "scores": {
+            "redJ": 0,
+            "blueJ": 0,
+            "greenJ": 0,
+            "redT": 0,
+            "blueT": 0,
+            "greenT": 0
+          }
+        }
+      ],
+      "bottomData": {
+        "red": 1400,
+        "blue": 2600,
+        "green": 800
+      },
+      "totals": {
+        "redJ": 3100,
+        "blueJ": 4600,
+        "greenJ": 2800,
+        "redT": 5800,
+        "blueT": 5300,
+        "greenT": 6700
+      }
+    },
+    {
+      "id": "41eff7df-d1b6-4dd3-a40c-084dac512baa",
+      "savedAt": "2026-09-13T04:42:57.825Z",
+      "teamData": [
+        {
+          "name": "출석",
+          "isDefault": true,
+          "scores": {
+            "redJ": 300,
+            "blueJ": 700,
+            "greenJ": 500,
+            "redT": 400,
+            "blueT": 400,
+            "greenT": 500
+          }
+        },
+        {
+          "name": "단복착용",
+          "isDefault": true,
+          "scores": {
+            "redJ": 200,
+            "blueJ": 600,
+            "greenJ": 400,
+            "redT": 400,
+            "blueT": 400,
+            "greenT": 400
+          }
+        },
+        {
+          "name": "핸드북",
+          "isDefault": true,
+          "scores": {
+            "redJ": 200,
+            "blueJ": 800,
+            "greenJ": 600,
+            "redT": 1000,
+            "blueT": 800,
+            "greenT": 1400
+          }
+        },
+        {
+          "name": "암송",
+          "isDefault": true,
+          "scores": {
+            "redJ": 800,
+            "blueJ": 1200,
+            "greenJ": 1000,
+            "redT": 1000,
+            "blueT": 400,
+            "greenT": 1200
+          }
+        },
+        {
+          "name": "성경읽기",
+          "isDefault": true,
+          "scores": {
+            "redJ": 300,
+            "blueJ": 600,
+            "greenJ": 300,
+            "redT": 1500,
+            "blueT": 1500,
+            "greenT": 1800
+          }
+        },
+        {
+          "name": "인터렉션",
+          "isDefault": true,
+          "scores": {
+            "redJ": 200,
+            "blueJ": 1000,
+            "greenJ": 600,
+            "redT": 200,
+            "blueT": 1000,
+            "greenT": 600
+          }
+        },
+        {
+          "name": "추가점수",
+          "isDefault": true,
+          "scores": {
+            "redJ": 0,
+            "blueJ": 0,
+            "greenJ": 0,
+            "redT": 0,
+            "blueT": 0,
+            "greenT": 0
+          }
+        }
+      ],
+      "bottomData": {
+        "red": 1200,
+        "blue": 2400,
+        "green": 2000
+      },
+      "totals": {
+        "redJ": 2000,
+        "blueJ": 4900,
+        "greenJ": 3400,
+        "redT": 4500,
+        "blueT": 4500,
+        "greenT": 5900
+      }
+    },
+    {
+      "id": "00002488-f445-4ec4-ae43-7496b81c648f",
+      "savedAt": "2026-09-06T04:45:21.770Z",
+      "teamData": [
+        {
+          "name": "출석",
+          "isDefault": true,
+          "scores": {
+            "redJ": 300,
+            "blueJ": 300,
+            "greenJ": 600,
+            "redT": 500,
+            "blueT": 500,
+            "greenT": 700
+          }
+        },
+        {
+          "name": "단복착용",
+          "isDefault": true,
+          "scores": {
+            "redJ": 200,
+            "blueJ": 200,
+            "greenJ": 500,
+            "redT": 400,
+            "blueT": 500,
+            "greenT": 600
+          }
+        },
+        {
+          "name": "핸드북",
+          "isDefault": true,
+          "scores": {
+            "redJ": 800,
+            "blueJ": 600,
+            "greenJ": 400,
+            "redT": 1000,
+            "blueT": 800,
+            "greenT": 1600
+          }
+        },
+        {
+          "name": "암송",
+          "isDefault": true,
+          "scores": {
+            "redJ": 600,
+            "blueJ": 800,
+            "greenJ": 1200,
+            "redT": 1200,
+            "blueT": 1000,
+            "greenT": 1800
+          }
+        },
+        {
+          "name": "성경읽기",
+          "isDefault": true,
+          "scores": {
+            "redJ": 300,
+            "blueJ": 300,
+            "greenJ": 1200,
+            "redT": 2700,
+            "blueT": 1500,
+            "greenT": 2700
+          }
+        },
+        {
+          "name": "인터렉션",
+          "isDefault": true,
+          "scores": {
+            "redJ": 200,
+            "blueJ": 1000,
+            "greenJ": 600,
+            "redT": 200,
+            "blueT": 1000,
+            "greenT": 600
+          }
+        },
+        {
+          "name": "추가점수",
+          "isDefault": true,
+          "scores": {
+            "redJ": 0,
+            "blueJ": 100,
+            "greenJ": 100,
+            "redT": 0,
+            "blueT": 0,
+            "greenT": 0
+          }
+        }
+      ],
+      "bottomData": {
+        "red": 1600,
+        "blue": 2900,
+        "green": 2000
+      },
+      "totals": {
+        "redJ": 2400,
+        "blueJ": 3300,
+        "greenJ": 4600,
+        "redT": 6000,
+        "blueT": 5300,
+        "greenT": 8000
+      }
+    }
+  ]
+}
