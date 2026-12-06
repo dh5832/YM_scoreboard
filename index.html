@@ -1690,8 +1690,45 @@
                 min-height: 84px !important;
             }
         }
+
+        /* 우승 / 준우승 영역 세로 공백 축소 */
+        .group-rank-strip {
+            min-height: 88px !important;
+            height: 88px !important;
+            margin-top: 0 !important;
+            margin-bottom: 6px !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+        }
+
+        .group-rank-strip-spacer,
+        .group-rank-strip-cell {
+            min-height: 88px !important;
+            height: 88px !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+        }
+
+        .rank-label {
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
+        }
+
+        .print-record .group-rank-strip {
+            min-height: 92px !important;
+            height: 92px !important;
+            margin-bottom: 6px !important;
+        }
+
+        .print-record .group-rank-strip-spacer,
+        .print-record .group-rank-strip-cell {
+            min-height: 92px !important;
+            height: 92px !important;
+        }
+
     </style>
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 </head>
 <body>
     <main id="mainView" class="page">
@@ -1808,7 +1845,7 @@
             <div class="selection-info" id="selectionInfo">선택된 기록 0개</div>
             <button class="btn" id="toggleSelectAllBtn">전체 선택</button>
             <button class="btn btn-gold" id="selectedPdfBtn">🖼️ 선택 기록 J/T 개별 16:9 화면형 JPG 저장</button>
-            <button class="btn btn-muted" id="allPdfBtn">🖼️ 전체 기록 한 장 JPG 저장</button>
+            <button class="btn btn-muted" id="allPdfBtn">📄 전체 기록 한 장 PDF 저장</button>
             <button class="btn btn-danger-soft" id="clearHistoryBtn">전체 기록 삭제</button>
         </div>
 
@@ -2508,7 +2545,7 @@
 
         function openPrintTab(ids, saveMode = 'single') {
             if (!ids.length) {
-                alert('JPG로 저장할 기록을 하나 이상 선택해주세요.');
+                alert('저장할 기록을 하나 이상 선택해주세요.');
                 return;
             }
 
@@ -2624,7 +2661,7 @@
             }
         }
 
-        async function downloadCombinedRecordsAsJpg() {
+        async function downloadCombinedRecordsAsPdf() {
             const pages = document.getElementById('printPages');
 
             if (!pages || !pages.children.length) {
@@ -2632,8 +2669,59 @@
                 return;
             }
 
-            const fileName = `게임기록_전체_${getTodayYYMMDD()}.jpg`;
-            await downloadRecordAsJpg(pages, fileName);
+            if (typeof html2canvas !== 'function') {
+                alert('PDF 저장을 위한 화면 캡처 라이브러리를 불러오지 못했습니다. 새로고침 후 다시 시도해주세요.');
+                return;
+            }
+
+            const jsPDFClass = window.jspdf?.jsPDF;
+            if (!jsPDFClass) {
+                alert('PDF 저장 라이브러리를 불러오지 못했습니다. 새로고침 후 다시 시도해주세요.');
+                return;
+            }
+
+            const canvas = await html2canvas(pages, {
+                backgroundColor: '#f4f7fb',
+                scale: 1.5,
+                useCORS: true,
+                logging: false
+            });
+
+            const imageData = canvas.toDataURL('image/jpeg', 0.94);
+            const ratio = canvas.height / canvas.width;
+
+            // 기존 '전체 한 장' 방식 그대로: 모든 기록을 PDF 한 페이지에 담음.
+            // 너무 긴 기록도 PDF 규격 한도를 넘지 않도록 비율은 유지하면서 축소.
+            let pageWidthMm = 297;
+            let pageHeightMm = pageWidthMm * ratio;
+            const maxPageDimensionMm = 5000;
+
+            if (pageHeightMm > maxPageDimensionMm) {
+                pageHeightMm = maxPageDimensionMm;
+                pageWidthMm = pageHeightMm / ratio;
+            }
+
+            const orientation = pageWidthMm >= pageHeightMm ? 'landscape' : 'portrait';
+
+            const pdf = new jsPDFClass({
+                orientation,
+                unit: 'mm',
+                format: [pageWidthMm, pageHeightMm],
+                compress: true
+            });
+
+            pdf.addImage(
+                imageData,
+                'JPEG',
+                0,
+                0,
+                pageWidthMm,
+                pageHeightMm,
+                undefined,
+                'FAST'
+            );
+
+            pdf.save(`게임기록_전체_${getTodayYYMMDD()}.pdf`);
         }
 
         function renderPrint(ids, autoDownload, saveMode = 'single') {
@@ -2648,13 +2736,13 @@
 
             const saveButton = document.getElementById('printNowBtn');
             if (saveButton) {
-                saveButton.textContent = saveMode === 'combined' ? 'JPG 한 장 저장' : 'J/T 개별 JPG 저장';
+                saveButton.textContent = saveMode === 'combined' ? '전체 기록 PDF 저장' : 'J/T 개별 JPG 저장';
             }
 
             if (!records.length) {
                 pages.innerHTML = `
                     <div class="print-empty">
-                        JPG로 저장할 기록을 찾을 수 없습니다.<br>
+                        저장할 기록을 찾을 수 없습니다.<br>
                         이전 기록 화면에서 다시 선택해주세요.
                     </div>
                 `;
@@ -2674,7 +2762,7 @@
                 window.history.replaceState(null, '', `${baseUrl()}${cleanHash}`);
                 setTimeout(() => {
                     if (saveMode === 'combined') {
-                        downloadCombinedRecordsAsJpg();
+                        downloadCombinedRecordsAsPdf();
                     } else {
                         downloadVisibleRecordsAsJpg();
                     }
@@ -2843,7 +2931,7 @@
             document.getElementById('printNowBtn').addEventListener('click', () => {
                 const mode = document.getElementById('printPages').dataset.saveMode || 'single';
                 if (mode === 'combined') {
-                    downloadCombinedRecordsAsJpg();
+                    downloadCombinedRecordsAsPdf();
                 } else {
                     downloadVisibleRecordsAsJpg();
                 }
