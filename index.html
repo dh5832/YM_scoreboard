@@ -9,11 +9,7 @@
           integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
           crossorigin="anonymous">
     <title>YM 점수 기록표</title>
-        <link rel="manifest" href="./manifest.json">
-        <meta name="theme-color" content="#1f2937">
-        <meta name="apple-mobile-web-app-capable" content="yes">
         <link rel="icon" type="image/png" sizes="192x192" href="./awana-192.png">
-        <link rel="apple-touch-icon" sizes="192x192" href="./awana-192.png">
     <style>
         :root {
             --bg: #f4f7fb;
@@ -3368,11 +3364,27 @@ window.reloadScoreboardFromStorage = function () {
             await syncManager.rotateTeamToken(null);
             openSecretModal();
         });
-
-        // 4. PWA 서비스 워커 등록
+        // 4. 팀별 점수 기록표(index.html)에서 기존 앱(서비스 워커) 등록 해제
         if ("serviceWorker" in navigator) {
-            window.addEventListener("load", () => {
-                navigator.serviceWorker.register("./sw.js").catch(console.error);
+            window.addEventListener("load", async () => {
+                try {
+                    const regs = await navigator.serviceWorker.getRegistrations();
+                    for (const reg of regs) {
+                        if (!reg.scope.endsWith("/mobile.html")) {
+                            await reg.unregister();
+                        }
+                    }
+                    if ("caches" in window) {
+                        const keys = await caches.keys();
+                        for (const key of keys) {
+                            if (key.startsWith("ym-scoreboard-pwa-") && key !== "ym-scoreboard-pwa-v5") {
+                                await caches.delete(key);
+                            }
+                        }
+                    }
+                } catch (e) {
+                    console.error("서비스 워커 해제 오류:", e);
+                }
             });
         }
     </script>
