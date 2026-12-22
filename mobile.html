@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>YM 팀 점수 입력</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#1f2937" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="YM 점수입력" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+
+  <style>
+    :root { --bg:#f4f7fb; --card:#fff; --border:#d7e0ea; --text:#1f2937; --muted:#64748b; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:-apple-system, BlinkMacSystemFont, "Pretendard", sans-serif; background:var(--bg); color:var(--text); padding-bottom:44px; }
+    header { position:sticky; top:0; z-index:20; background:#1f2937; color:#fff; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; }
+    header h1 { margin:0; font-size:1.05rem; font-weight:800; }
+    .container { max-width:500px; margin:0 auto; padding:14px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:15px; margin-bottom:12px; box-shadow:0 4px 12px rgba(15,23,42,.05); }
+    .banner { border-top:6px solid #1f2937; display:flex; justify-content:space-between; align-items:center; }
+    .total { font-size:2rem; font-weight:900; font-variant-numeric:tabular-nums; }
+    input { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:10px; font-size:.95rem; }
+    .btn { border:1px solid var(--border); border-radius:10px; padding:10px; font-weight:800; cursor:pointer; background:#fff; color:var(--text); }
+    .btn-ghost { background:rgba(255,255,255,.16); color:#fff; border:0; padding:6px 10px; font-size:.8rem; }
+    .btn-minus { background:#fef2f2; border-color:#fca5a5; color:#b91c1c; }
+    .btn-plus { background:#eff6ff; border-color:#93c5fd; color:#1d4ed8; }
+    .btn-apply { background:#1f2937; color:#fff; border:0; padding:10px 14px; }
+    .cat-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+    .cat-title { font-size:1.05rem; font-weight:800; }
+    .cat-score { font-size:1.35rem; font-weight:900; font-variant-numeric:tabular-nums; }
+    .actions { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:8px; }
+    .custom-row { display:grid; grid-template-columns:1fr auto; gap:8px; }
+    .log-list { list-style:none; padding:0; margin:0; }
+    .log-item { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #eef2f7; font-size:.88rem; }
+    .log-item:last-child { border-bottom:0; }
+    .meta { color:var(--muted); font-size:.78rem; margin-top:2px; }
+    .blocked { max-width:420px; margin:80px auto; text-align:center; padding:28px; }
+    .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#111827; color:#fff; padding:10px 16px; border-radius:999px; font-size:.88rem; font-weight:700; opacity:0; transition:opacity .2s; pointer-events:none; white-space:nowrap; }
+    .toast.show { opacity:1; }
+    .hidden { display:none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="headerTitle">YM 팀 점수 입력</h1>
+    <button class="btn btn-ghost hidden" id="installBtn">앱 설치</button>
+  </header>
+
+  <main class="container" id="app">
+    <div class="card blocked">권한을 확인하는 중...</div>
+  </main>
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { TeamScoreSyncManager } from "./team-score-sync.js";
+
+    const manager = new TeamScoreSyncManager();
+    const appEl = document.getElementById("app");
+    const headerTitle = document.getElementById("headerTitle");
+    const toastEl = document.getElementById("toast");
+
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+      toastEl.textContent = msg;
+      toastEl.style.background = isError ? "#dc2626" : "#111827";
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2000);
+    }
+
+    function esc(str = "") {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+      }[m]));
+    }
+
+    function showBlocked(reason) {
+      headerTitle.textContent = "접근 제한";
+      appEl.innerHTML = `
+        <div class="card blocked">
+          <h2 style="margin:0 0 10px; font-size:1.2rem;">🔒 접근 권한이 없습니다</h2>
+          <p style="margin:0; color:#64748b; line-height:1.6;">${esc(reason)}</p>
+        </div>
+      `;
+    }
+
+    // 1. 주소창 해시(#k=토큰)를 읽는 즉시 주소창에서 제거 (링크 노출 차단)
+    let token = "";
+    const hashMatch = window.location.hash.match(/k=([a-f0-9]+)/i);
+    if (hashMatch) {
+      token = hashMatch[1];
+      localStorage.setItem("ym_secret_team_token", token);
+      window.history.replaceState(null, "", window.location.pathname);
+    } else {
+      token = localStorage.getItem("ym_secret_team_token") || "";
+    }
+
+    let mounted = false;
+
+    function mountShell(team) {
+      mounted = true;
+      headerTitle.textContent = `${team.label} 점수 입력`;
+      const savedRecorder = localStorage.getItem("ym_recorder") || "";
+
+      appEl.innerHTML = `
+        <div class="card banner" style="border-top-color:${team.color}">
+          <div>
+            <div style="font-size:.82rem; color:#64748b; font-weight:700;">
+              ${team.group === "J" ? "Journey (J)" : "Trek (T)"} 실시간 합계
+            </div>
+            <div style="font-size:1.35rem; font-weight:900; color:${team.color}">${team.label}</div>
+          </div>
+          <div class="total" id="teamTotal" style="color:${team.color}">0점</div>
+        </div>
+
+        <div class="card">
+          <input type="text" id="recorderInput" value="${esc(savedRecorder)}" placeholder="입력자 이름 (자동 저장)" />
+        </div>
+
+        <div id="catList"></div>
+
+        <div class="card">
+          <div style="font-weight:800; margin-bottom:8px;">우리 팀 최근 입력 기록</div>
+          <ul class="log-list" id="logList"></ul>
+        </div>
+      `;
+
+      document.getElementById("recorderInput").addEventListener("change", (e) => {
+        localStorage.setItem("ym_recorder", e.target.value.trim());
+      });
+    }
+
+    function updateDOM(team, categoriesMeta) {
+      if (!mounted) mountShell(team);
+      document.getElementById("teamTotal").textContent = `${team.totalScore.toLocaleString()}점`;
+
+      const catList = document.getElementById("catList");
+      const drafts = {};
+      catList.querySelectorAll("[data-custom]").forEach((inp) => {
+        if (inp.value) drafts[inp.dataset.custom] = inp.value;
+      });
+
+      catList.innerHTML = categoriesMeta.map((cat) => {
+        const score = team.getCategoryScore(cat.id);
+        const step = Number(cat.step || 100);
+        return `
+          <div class="card">
+            <div class="cat-top">
+              <span class="cat-title">${esc(cat.name)}</span>
+              <span class="cat-score">${score.toLocaleString()}점</span>
+            </div>
+            <div class="actions">
+              <button class="btn btn-minus" data-cat="${cat.id}" data-delta="${-step}">-${step}</button>
+              <button class="btn btn-plus"  data-cat="${cat.id}" data-delta="${step}">+${step}</button>
+              <button class="btn btn-plus"  data-cat="${cat.id}" data-delta="${step * 2}">+${step * 2}</button>
+            </div>
+            <div class="custom-row">
+              <input type="number" inputmode="numeric" data-custom="${cat.id}"
+                     value="${esc(drafts[cat.id] || "")}" placeholder="직접 가감 (예: 1000 또는 -200)" />
+              <button class="btn btn-apply" data-apply="${cat.id}">반영</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const submitDelta = async (catId, delta) => {
+        const recorder = document.getElementById("recorderInput")?.value.trim() || "담당자";
+        localStorage.setItem("ym_recorder", recorder);
+        try {
+          const applied = await team.addPoints(catId, delta, recorder);
+          showToast(applied ? `${applied > 0 ? `+${applied}` : applied}점 반영됨` : "0점 미만 불가", !applied);
+        } catch (err) {
+          showToast("권한이 만료되었거나 반영에 실패했습니다.", true);
+        }
+      };
+
+      catList.querySelectorAll("[data-cat]").forEach((btn) => {
+        btn.onclick = () => submitDelta(btn.dataset.cat, Number(btn.dataset.delta));
+      });
+      catList.querySelectorAll("[data-apply]").forEach((btn) => {
+        btn.onclick = async () => {
+          const inp = catList.querySelector(`[data-custom="${btn.dataset.apply}"]`);
+          const val = Number(inp?.value);
+          if (!val) return showToast("가감할 점수를 입력하세요.", true);
+          await submitDelta(btn.dataset.apply, val);
+          if (inp) inp.value = "";
+        };
+      });
+
+      const logList = document.getElementById("logList");
+      logList.innerHTML = team.logs.slice(0, 12).map((l) => {
+        const time = new Date(l.createdAt).toLocaleTimeString("ko-KR", { hour:"2-digit", minute:"2-digit" });
+        return `
+          <li class="log-item">
+            <div>
+              <strong>${esc(l.categoryName)}</strong>
+              <span style="color:${l.delta > 0 ? "#1d4ed8" : "#dc2626"}; font-weight:800;">
+                ${l.delta > 0 ? `+${l.delta}` : l.delta}점
+              </span>
+              <div class="meta">${esc(l.recorder)} · ${time}</div>
+            </div>
+            <button class="btn" data-undo="${l.id}" style="padding:5px 9px; font-size:.78rem;">취소</button>
+          </li>
+        `;
+      }).join("") || "<li class='log-item' style='color:#64748b'>아직 입력 기록이 없습니다.</li>";
+
+      logList.querySelectorAll("[data-undo]").forEach((btn) => {
+        btn.onclick = async () => {
+          if (!confirm("이 입력을 취소할까요?")) return;
+          try {
+            await team.undoLog(btn.dataset.undo);
+            showToast("입력이 취소되었습니다.");
+          } catch {
+            showToast("취소할 수 없습니다.", true);
+          }
+        };
+      });
+    }
+
+    // 2. 토큰 인증 및 본인 팀 실시간 구독
+    try {
+      const team = await manager.authenticateMobileToken(token);
+      manager.subscribeTeam(
+        team.id,
+        token,
+        (t, meta) => updateDOM(t, meta),
+        () => {
+          localStorage.removeItem("ym_secret_team_token");
+          showBlocked("관리자가 팀 링크를 재발급하여 기존 접근이 종료되었습니다. 새 링크를 요청하세요.");
+        }
+      );
+    } catch (err) {
+      localStorage.removeItem("ym_secret_team_token");
+      showBlocked("진행자에게 전달받은 팀 전용 링크로 접속해 주세요.");
+    }
+
+    // 3. PWA 서비스 워커 및 설치 버튼
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
+    }
+    let deferredPrompt = null;
+    const installBtn = document.getElementById("installBtn");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.classList.remove("hidden");
+    });
+    installBtn.onclick = async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.classList.add("hidden");
+    };
+  </script>
+</body>
+</html>
