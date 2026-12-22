@@ -9,6 +9,11 @@
           integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
           crossorigin="anonymous">
     <title>YM 점수 기록표</title>
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#1f2937">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+    <style>
     <style>
         :root {
             --bg: #f4f7fb;
@@ -2973,6 +2978,249 @@
         }
 
         init();
+        // ▼▼ Firebase(모바일 입력) → PC 점수판 즉시 반영용 연결 함수 ▼▼
+        window.reloadScoreboardFromStorage = function () {
+            // 1) localStorage에서 최신 점수·인터렉션 데이터 다시 읽기
+            //    ※ 본인 코드에 loadState() 같은 초기화 함수가 있다면 그 함수 1줄만 호출해도 됩니다.
+            const rawCurrent = localStorage.getItem(APP.keys.current);
+            const rawInteraction = localStorage.getItem(APP.keys.interaction);
+
+            if (rawCurrent) {
+                // ※ 본인 코드의 현재 점수 배열 변수명으로 변경 (예: teamData / currentData / state.current)
+                teamData = JSON.parse(rawCurrent);
+            }
+            if (rawInteraction) {
+                // ※ 본인 코드의 인터렉션 객체 변수명으로 변경 (예: bottomData / interactionData / state.interaction)
+                bottomData = JSON.parse(rawInteraction);
+            }
+
+            // 2) 화면 다시 그리기 (본인 코드의 메인 표·인터렉션 표 렌더 함수명으로 변경)
+            renderTable();
+            renderInteraction();
+        };
+    </script>
+    <!-- ▼▼ [추가 1] 비인가 접근 차단용 관리자 잠금 화면 ▼▼ -->
+    <div id="adminLockScreen" style="position:fixed; inset:0; z-index:10000; background:#f4f7fb; display:flex; align-items:center; justify-content:center; padding:16px;">
+        <div style="background:#fff; width:100%; max-width:380px; border:1px solid #d7e0ea; border-radius:14px; padding:24px; box-shadow:0 12px 32px rgba(15,23,42,.08);">
+            <h2 style="margin:0 0 6px; font-size:20px; color:#1f2937;">🔒 관리자 전용 점수판</h2>
+            <p id="adminLockDesc" style="margin:0 0 16px; font-size:13px; color:#64748b;">인증 상태를 확인하는 중...</p>
+
+            <div id="adminLoginForm" style="display:none;">
+                <input type="email" id="adminEmail" placeholder="관리자 이메일"
+                       style="width:100%; padding:11px; margin-bottom:10px; border:1px solid #d7e0ea; border-radius:8px; font-size:15px;" />
+                <input type="password" id="adminPassword" placeholder="비밀번호"
+                       style="width:100%; padding:11px; margin-bottom:12px; border:1px solid #d7e0ea; border-radius:8px; font-size:15px;" />
+                <button class="btn btn-gold" id="adminLoginBtn" style="width:100%; padding:11px; font-size:15px;">로그인</button>
+                <p id="adminLoginErr" style="margin:10px 0 0; color:#dc2626; font-size:13px; font-weight:700;"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ▼▼ [추가 2] 숨김 팀별 비공개 링크 팝업 (평소 완전 숨김) ▼▼ -->
+    <div id="secretLinkModal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,.55); align-items:center; justify-content:center; padding:16px;">
+        <div style="background:#fff; width:100%; max-width:440px; border-radius:14px; padding:20px; box-shadow:0 20px 50px rgba(0,0,0,.25);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <strong style="font-size:16px; color:#1f2937;">🔒 팀별 비공개 입력 링크</strong>
+                <button class="btn" id="closeSecretModalBtn">닫기</button>
+            </div>
+            <p style="margin:0 0 12px; font-size:12px; color:#64748b;">
+                링크 주소는 화면에 표시되지 않고 클립보드로만 복사됩니다.
+            </p>
+            <div id="secretLinkRows" style="display:grid; gap:8px; margin-bottom:14px;"></div>
+            <div style="display:grid; gap:8px;">
+                <button class="btn btn-danger-soft" id="rotateAllBtn">🔄 전체 팀 링크 일괄 재발급 (기존 링크 즉시 차단)</button>
+                <button class="btn btn-muted" id="adminLogoutBtn">로그아웃 (화면 잠금)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ▼▼ [추가 3] Firebase 실시간 양방향 동기화 + 숨김 모달 제어 스크립트 ▼▼ -->
+    <script type="module">
+        import { TeamScoreSyncManager } from "./team-score-sync.js";
+
+        const CURRENT_KEY = "dongju.scoreboard.current.v2";
+        const INTERACTION_KEY = "dongju.scoreboard.interaction.v2";
+
+        const syncManager = new TeamScoreSyncManager();
+        window.ymSync = syncManager;
+
+        const lockEl = document.getElementById("adminLockScreen");
+        const lockDescEl = document.getElementById("adminLockDesc");
+        const loginFormEl = document.getElementById("adminLoginForm");
+        const emailInput = document.getElementById("adminEmail");
+        const pwInput = document.getElementById("adminPassword");
+        const loginBtn = document.getElementById("adminLoginBtn");
+        const errEl = document.getElementById("adminLoginErr");
+
+        const modalEl = document.getElementById("secretLinkModal");
+        const rowsEl = document.getElementById("secretLinkRows");
+
+        let isAdminAuthed = false;
+        let isApplyingRemote = false;
+        let unsubLive = null;
+        let pushTimer = null;
+
+        // 1. 기존 index.html의 localStorage 저장을 자동 감지 → Firebase로 자동 전송
+        const originalSetItem = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (key, value) {
+            originalSetItem.apply(this, arguments);
+
+            if (
+                this === window.localStorage &&
+                isAdminAuthed &&
+                !isApplyingRemote &&
+                (key === CURRENT_KEY || key === INTERACTION_KEY)
+            ) {
+                clearTimeout(pushTimer);
+                pushTimer = setTimeout(async () => {
+                    try {
+                        const curRaw = localStorage.getItem(CURRENT_KEY);
+                        const intRaw = localStorage.getItem(INTERACTION_KEY);
+                        const currentArr = curRaw ? JSON.parse(curRaw) : null;
+                        const interactionObj = intRaw ? JSON.parse(intRaw) : null;
+
+                        if (Array.isArray(currentArr)) {
+                            await syncManager.pushV2CurrentArray(currentArr, interactionObj);
+                        }
+                    } catch (err) {
+                        console.error("PC → Firebase 동기화 오류:", err);
+                    }
+                }, 150);
+            }
+        };
+
+        // 2. 관리자 로그인 / 로그아웃
+        async function doLogin() {
+            errEl.textContent = "";
+            loginBtn.disabled = true;
+            try {
+                await syncManager.signInAdmin(emailInput.value, pwInput.value);
+                pwInput.value = "";
+            } catch (e) {
+                errEl.textContent = "이메일 또는 비밀번호를 확인해 주세요.";
+            } finally {
+                loginBtn.disabled = false;
+            }
+        }
+
+        loginBtn.addEventListener("click", doLogin);
+        pwInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") doLogin();
+        });
+
+        document.getElementById("adminLogoutBtn").addEventListener("click", async () => {
+            modalEl.style.display = "none";
+            await syncManager.signOutAdmin();
+        });
+
+        // 3. 인증 상태 감시 → 관리자 로그인 완료 시 잠금 해제 및 실시간 구독 시작
+        syncManager.onAdminAuthChange(async (isAdmin) => {
+            isAdminAuthed = isAdmin;
+
+            if (!isAdmin) {
+                if (unsubLive) {
+                    unsubLive();
+                    unsubLive = null;
+                }
+                lockDescEl.textContent = "진행자 계정으로 로그인해야 전체 점수표를 열 수 있습니다.";
+                loginFormEl.style.display = "block";
+                lockEl.style.display = "flex";
+                return;
+            }
+
+            lockEl.style.display = "none";
+            await syncManager.ensureAdminInitialized();
+
+            if (unsubLive) unsubLive();
+            unsubLive = syncManager.subscribeAdmin(({ v2Current, interaction }) => {
+                clearTimeout(pushTimer);
+                isApplyingRemote = true;
+                try {
+                    originalSetItem.call(localStorage, CURRENT_KEY, JSON.stringify(v2Current));
+                    originalSetItem.call(localStorage, INTERACTION_KEY, JSON.stringify(interaction));
+
+                    if (typeof window.reloadScoreboardFromStorage === "function") {
+                        window.reloadScoreboardFromStorage();
+                    } else {
+                        console.warn("reloadScoreboardFromStorage 함수가 연결되지 않았습니다.");
+                    }
+                } finally {
+                    isApplyingRemote = false;
+                }
+            });
+        });
+
+        // 4. 숨김 링크 팝업 열기: Ctrl + Shift + L 또는 제목 3연속 클릭
+        document.addEventListener("keydown", (e) => {
+            if (isAdminAuthed && e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "l") {
+                e.preventDefault();
+                openSecretModal();
+            }
+        });
+
+        const titleEl = document.querySelector("#mainView h2");
+        let clickCount = 0;
+        let clickTimer = null;
+        if (titleEl) {
+            titleEl.style.userSelect = "none";
+            titleEl.addEventListener("click", () => {
+                if (!isAdminAuthed) return;
+                clickCount += 1;
+                clearTimeout(clickTimer);
+                clickTimer = setTimeout(() => { clickCount = 0; }, 700);
+                if (clickCount >= 3) {
+                    clickCount = 0;
+                    openSecretModal();
+                }
+            });
+        }
+
+        document.getElementById("closeSecretModalBtn").addEventListener("click", () => {
+            modalEl.style.display = "none";
+        });
+
+        async function openSecretModal() {
+            const links = await syncManager.getSecretTeamLinks();
+            rowsEl.innerHTML = links.map((item) => `
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border:1px solid #d7e0ea; border-radius:8px;">
+                    <strong style="color:${item.color};">${item.label}</strong>
+                    <div style="display:flex; gap:6px;">
+                        <button class="btn" data-copy-url="${item.url}" data-label="${item.label}">링크 복사</button>
+                        <button class="btn btn-muted" data-rot-id="${item.id}">재발급</button>
+                    </div>
+                </div>
+            `).join("");
+
+            rowsEl.querySelectorAll("[data-copy-url]").forEach((btn) => {
+                btn.onclick = async () => {
+                    await navigator.clipboard.writeText(btn.dataset.copyUrl);
+                    alert(`[${btn.dataset.label}] 비공개 입력 링크가 클립보드에 복사되었습니다.`);
+                };
+            });
+
+            rowsEl.querySelectorAll("[data-rot-id]").forEach((btn) => {
+                btn.onclick = async () => {
+                    if (!confirm("이 팀의 기존 링크를 즉시 무효화하고 새 링크를 발급할까요?")) return;
+                    await syncManager.rotateTeamToken(btn.dataset.rotId);
+                    openSecretModal();
+                };
+            });
+
+            modalEl.style.display = "flex";
+        }
+
+        document.getElementById("rotateAllBtn").addEventListener("click", async () => {
+            if (!confirm("모든 팀의 기존 링크를 즉시 무효화하고 새로 발급할까요?")) return;
+            await syncManager.rotateTeamToken(null);
+            openSecretModal();
+        });
+
+        // 5. PWA 서비스 워커 등록
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("./sw.js").catch(console.error);
+            });
+        }
     </script>
 </body>
 </html>
