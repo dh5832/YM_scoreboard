@@ -3016,7 +3016,7 @@
         </div>
     </div>
 
-    <!-- ▼▼ [추가 2] 숨김 팀별 비공개 링크 팝업 (평소 완전 숨김) ▼▼ -->
+<!-- ▼▼ 숨김 팀별 비공개 링크 팝업 (평소 완전 숨김) ▼▼ -->
     <div id="secretLinkModal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,.55); align-items:center; justify-content:center; padding:16px;">
         <div style="background:#fff; width:100%; max-width:440px; border-radius:14px; padding:20px; box-shadow:0 20px 50px rgba(0,0,0,.25);">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
@@ -3027,14 +3027,14 @@
                 링크 주소는 화면에 표시되지 않고 클립보드로만 복사됩니다.
             </p>
             <div id="secretLinkRows" style="display:grid; gap:8px; margin-bottom:14px;"></div>
-            <div style="display:grid; gap:8px;">
-                <button class="btn btn-danger-soft" id="rotateAllBtn">🔄 전체 팀 링크 일괄 재발급 (기존 링크 즉시 차단)</button>
-                <button class="btn btn-muted" id="adminLogoutBtn">로그아웃 (화면 잠금)</button>
-            </div>
+            <button class="btn btn-danger-soft" id="rotateAllBtn" style="width:100%;">
+                🔄 전체 팀 링크 일괄 재발급 (기존 링크 즉시 차단)
+            </button>
         </div>
     </div>
+    </div>
 
-    <!-- ▼▼ [추가 3] Firebase 실시간 양방향 동기화 + 숨김 모달 제어 스크립트 ▼▼ -->
+  <!-- ▼▼ Firebase 실시간 양방향 동기화 + 숨김 모달 제어 (로그인 없음) ▼▼ -->
     <script type="module">
         import { TeamScoreSyncManager } from "./team-score-sync.js";
 
@@ -3044,30 +3044,21 @@
         const syncManager = new TeamScoreSyncManager();
         window.ymSync = syncManager;
 
-        const lockEl = document.getElementById("adminLockScreen");
-        const lockDescEl = document.getElementById("adminLockDesc");
-        const loginFormEl = document.getElementById("adminLoginForm");
-        const emailInput = document.getElementById("adminEmail");
-        const pwInput = document.getElementById("adminPassword");
-        const loginBtn = document.getElementById("adminLoginBtn");
-        const errEl = document.getElementById("adminLoginErr");
-
         const modalEl = document.getElementById("secretLinkModal");
         const rowsEl = document.getElementById("secretLinkRows");
 
-        let isAdminAuthed = false;
+        let isReady = false;
         let isApplyingRemote = false;
-        let unsubLive = null;
         let pushTimer = null;
 
-        // 1. 기존 index.html의 localStorage 저장을 자동 감지 → Firebase로 자동 전송
+        // 1. PC 점수판의 localStorage 저장을 자동 감지 → Firebase로 전송
         const originalSetItem = Storage.prototype.setItem;
         Storage.prototype.setItem = function (key, value) {
             originalSetItem.apply(this, arguments);
 
             if (
                 this === window.localStorage &&
-                isAdminAuthed &&
+                isReady &&
                 !isApplyingRemote &&
                 (key === CURRENT_KEY || key === INTERACTION_KEY)
             ) {
@@ -3089,70 +3080,39 @@
             }
         };
 
-        // 2. 관리자 로그인 / 로그아웃
-        async function doLogin() {
-            errEl.textContent = "";
-            loginBtn.disabled = true;
+        // 2. 페이지 접속 시 익명 자동 인증 → 초기화 → 실시간 구독 시작
+        async function startSync() {
             try {
-                await syncManager.signInAdmin(emailInput.value, pwInput.value);
-                pwInput.value = "";
-            } catch (e) {
-                errEl.textContent = "이메일 또는 비밀번호를 확인해 주세요.";
-            } finally {
-                loginBtn.disabled = false;
+                await syncManager.ensureAnonymousAuth();
+                await syncManager.ensureInitialized();
+
+                syncManager.subscribeLive(({ v2Current, interaction }) => {
+                    clearTimeout(pushTimer);
+                    isApplyingRemote = true;
+                    try {
+                        originalSetItem.call(localStorage, CURRENT_KEY, JSON.stringify(v2Current));
+                        originalSetItem.call(localStorage, INTERACTION_KEY, JSON.stringify(interaction));
+
+                        if (typeof window.reloadScoreboardFromStorage === "function") {
+                            window.reloadScoreboardFromStorage();
+                        } else {
+                            console.warn("reloadScoreboardFromStorage 함수가 연결되지 않았습니다.");
+                        }
+                    } finally {
+                        isApplyingRemote = false;
+                        isReady = true;
+                    }
+                });
+            } catch (err) {
+                console.error("Firebase 연결 실패 (익명 인증 및 보안 규칙을 확인하세요):", err);
             }
         }
 
-        loginBtn.addEventListener("click", doLogin);
-        pwInput.addEventListener("keydown", (e) => {
-            if (e.key === "Enter") doLogin();
-        });
+        startSync();
 
-        document.getElementById("adminLogoutBtn").addEventListener("click", async () => {
-            modalEl.style.display = "none";
-            await syncManager.signOutAdmin();
-        });
-
-        // 3. 인증 상태 감시 → 관리자 로그인 완료 시 잠금 해제 및 실시간 구독 시작
-        syncManager.onAdminAuthChange(async (isAdmin) => {
-            isAdminAuthed = isAdmin;
-
-            if (!isAdmin) {
-                if (unsubLive) {
-                    unsubLive();
-                    unsubLive = null;
-                }
-                lockDescEl.textContent = "진행자 계정으로 로그인해야 전체 점수표를 열 수 있습니다.";
-                loginFormEl.style.display = "block";
-                lockEl.style.display = "flex";
-                return;
-            }
-
-            lockEl.style.display = "none";
-            await syncManager.ensureAdminInitialized();
-
-            if (unsubLive) unsubLive();
-            unsubLive = syncManager.subscribeAdmin(({ v2Current, interaction }) => {
-                clearTimeout(pushTimer);
-                isApplyingRemote = true;
-                try {
-                    originalSetItem.call(localStorage, CURRENT_KEY, JSON.stringify(v2Current));
-                    originalSetItem.call(localStorage, INTERACTION_KEY, JSON.stringify(interaction));
-
-                    if (typeof window.reloadScoreboardFromStorage === "function") {
-                        window.reloadScoreboardFromStorage();
-                    } else {
-                        console.warn("reloadScoreboardFromStorage 함수가 연결되지 않았습니다.");
-                    }
-                } finally {
-                    isApplyingRemote = false;
-                }
-            });
-        });
-
-        // 4. 숨김 링크 팝업 열기: Ctrl + Shift + L 또는 제목 3연속 클릭
+        // 3. 숨김 링크 팝업 열기: Ctrl + Shift + L 또는 제목 3연속 클릭
         document.addEventListener("keydown", (e) => {
-            if (isAdminAuthed && e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "l") {
+            if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "l") {
                 e.preventDefault();
                 openSecretModal();
             }
@@ -3164,7 +3124,6 @@
         if (titleEl) {
             titleEl.style.userSelect = "none";
             titleEl.addEventListener("click", () => {
-                if (!isAdminAuthed) return;
                 clickCount += 1;
                 clearTimeout(clickTimer);
                 clickTimer = setTimeout(() => { clickCount = 0; }, 700);
@@ -3180,6 +3139,12 @@
         });
 
         async function openSecretModal() {
+            if (!isReady) {
+                await syncManager.ensureAnonymousAuth();
+                await syncManager.ensureInitialized();
+                isReady = true;
+            }
+
             const links = await syncManager.getSecretTeamLinks();
             rowsEl.innerHTML = links.map((item) => `
                 <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border:1px solid #d7e0ea; border-radius:8px;">
@@ -3215,7 +3180,7 @@
             openSecretModal();
         });
 
-        // 5. PWA 서비스 워커 등록
+        // 4. PWA 서비스 워커 등록
         if ("serviceWorker" in navigator) {
             window.addEventListener("load", () => {
                 navigator.serviceWorker.register("./sw.js").catch(console.error);
