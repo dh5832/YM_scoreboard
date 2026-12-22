@@ -3074,7 +3074,123 @@ window.reloadScoreboardFromStorage = function () {
             </div>
         </div>
     </div>-->
+<!-- ▼▼ 4자리 PIN 번호 잠금 화면 ▼▼ -->
+    <div id="pinLockScreen" style="position:fixed; inset:0; z-index:20000; background:#f4f7fb; display:flex; align-items:center; justify-content:center; padding:16px;">
+        <div style="background:#fff; width:100%; max-width:340px; border:1px solid #d7e0ea; border-radius:14px; padding:24px; text-align:center; box-shadow:0 12px 32px rgba(15,23,42,.08); box-sizing:border-box;">
+            <h2 style="margin:0 0 6px; font-size:20px; color:#1f2937;">🔒 점수판 잠금</h2>
+            <p style="margin:0 0 16px; font-size:13px; color:#64748b;">진행자 PIN 번호 4자리를 입력하세요.</p>
 
+            <input
+                type="password"
+                id="pinInput"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                maxlength="4"
+                autocomplete="off"
+                placeholder="●●●●"
+                style="width:100%; padding:12px; margin-bottom:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:22px; text-align:center; letter-spacing:8px; box-sizing:border-box;"
+            />
+            <button
+                type="button"
+                id="pinSubmitBtn"
+                style="width:100%; padding:12px; border:0; border-radius:8px; background:#1f2937; color:#fff; font-size:15px; font-weight:700; cursor:pointer; box-sizing:border-box;"
+            >
+                확인
+            </button>
+            <p id="pinErrorMsg" style="margin:10px 0 0; min-height:18px; color:#dc2626; font-size:13px; font-weight:700;"></p>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            // ▼ 큰따옴표 안의 숫자 4자리를 원하는 PIN 번호로 바꾸세요.
+            const PIN_CODE = "1234";
+            const UNLOCK_KEY = "ym_scoreboard_pin_unlocked";
+
+            const lockEl = document.getElementById("pinLockScreen");
+            const inputEl = document.getElementById("pinInput");
+            const btnEl = document.getElementById("pinSubmitBtn");
+            const errEl = document.getElementById("pinErrorMsg");
+
+            const isUnlocked = () => {
+                try {
+                    return sessionStorage.getItem(UNLOCK_KEY) === "1";
+                } catch (e) {
+                    return false;
+                }
+            };
+
+            // 잠금 중 모바일 점수 수신으로 화면이 새로고침되어 입력이 지워지지 않게 방지
+            const origReload = window.reloadScoreboardFromStorage;
+            if (typeof origReload === "function") {
+                window.reloadScoreboardFromStorage = function () {
+                    if (!isUnlocked()) return;
+                    return origReload.apply(this, arguments);
+                };
+            }
+
+            function hideLock() {
+                lockEl.style.display = "none";
+                document.documentElement.style.overflow = "";
+                document.body.style.overflow = "";
+            }
+
+            if (isUnlocked()) {
+                hideLock();
+                return;
+            }
+
+            document.documentElement.style.overflow = "hidden";
+            document.body.style.overflow = "hidden";
+
+            // 잠금 중에는 Ctrl+Shift+L 숨김 팝업 열기 차단
+            document.addEventListener("keydown", function (e) {
+                if (!isUnlocked() && e.ctrlKey && e.shiftKey && (e.key || "").toLowerCase() === "l") {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            }, true);
+
+            // 숫자 4자리만 입력되도록 정리
+            inputEl.addEventListener("input", function () {
+                inputEl.value = inputEl.value.replace(/[^0-9]/g, "").slice(0, 4);
+                errEl.textContent = "";
+            });
+
+            function tryUnlock() {
+                const value = inputEl.value.trim();
+                if (value.length < 4) {
+                    errEl.textContent = "숫자 4자리를 모두 입력해 주세요.";
+                    inputEl.focus();
+                    return;
+                }
+
+                if (value === PIN_CODE) {
+                    try {
+                        sessionStorage.setItem(UNLOCK_KEY, "1");
+                    } catch (e) {}
+                    hideLock();
+                    if (typeof origReload === "function") {
+                        origReload();
+                    }
+                } else {
+                    errEl.textContent = "PIN 번호가 일치하지 않습니다.";
+                    inputEl.value = "";
+                    inputEl.focus();
+                }
+            }
+
+            btnEl.addEventListener("click", tryUnlock);
+            inputEl.addEventListener("keydown", function (e) {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    tryUnlock();
+                }
+            });
+
+            setTimeout(() => inputEl.focus(), 50);
+        })();
+    </script>
 <!-- ▼▼ 숨김 팀별 비공개 링크 팝업 (평소 완전 숨김) ▼▼ -->
     <div id="secretLinkModal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,.55); align-items:center; justify-content:center; padding:16px;">
         <div style="background:#fff; width:100%; max-width:440px; border-radius:14px; padding:20px; box-shadow:0 20px 50px rgba(0,0,0,.25);">
