@@ -1734,6 +1734,20 @@
     </style>
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <!-- ▼ 모바일 앱(PWA)으로 실행 시 팀 선택 화면(mobile.html)으로 자동 이동 ▼ -->
+    <script>
+      (function () {
+        const isStandalone =
+          window.matchMedia("(display-mode: standalone)").matches ||
+          window.navigator.standalone === true;
+        const isMobile =
+          /Mobi|Android|iPhone|iPod/i.test(navigator.userAgent) ||
+          window.innerWidth <= 900;
+        if (isStandalone && isMobile) {
+          window.location.replace("./mobile.html");
+        }
+      })();
+    </script>
 </head>
 <body>
     <main id="mainView" class="page">
