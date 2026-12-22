@@ -20,7 +20,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 // 1. Firebase 콘솔에서 발급받은 설정값으로 교체하세요.
-const firebaseConfig = {
+const FIREBASE_CONFIG = {
   apiKey: "AIzaSyDTSlsQwI1mt-kHWre5rdkkR7jZoKk7q5Y",
   authDomain: "ymscoreboard-788d4.firebaseapp.com",
   databaseURL: "https://ymscoreboard-788d4-default-rtdb.asia-southeast1.firebasedatabase.app",
