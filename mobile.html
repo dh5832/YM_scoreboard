@@ -19,18 +19,32 @@
     :root { --bg:#f4f7fb; --card:#fff; --border:#d7e0ea; --text:#1f2937; --muted:#64748b; }
     * { box-sizing: border-box; }
     body { margin:0; font-family:-apple-system, BlinkMacSystemFont, "Pretendard", sans-serif; background:var(--bg); color:var(--text); padding-bottom:44px; }
-    header { position:sticky; top:0; z-index:20; background:#1f2937; color:#fff; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; }
-    header h1 { margin:0; font-size:1.05rem; font-weight:800; }
+    header { position:sticky; top:0; z-index:20; background:#1f2937; color:#fff; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    header h1 { margin:0; font-size:1.05rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .header-actions { display:flex; gap:6px; flex-shrink:0; }
     .container { max-width:500px; margin:0 auto; padding:14px; }
     .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:15px; margin-bottom:12px; box-shadow:0 4px 12px rgba(15,23,42,.05); }
     .banner { border-top:6px solid #1f2937; display:flex; justify-content:space-between; align-items:center; }
     .total { font-size:2rem; font-weight:900; font-variant-numeric:tabular-nums; }
     input { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:10px; font-size:.95rem; }
     .btn { border:1px solid var(--border); border-radius:10px; padding:10px; font-weight:800; cursor:pointer; background:#fff; color:var(--text); }
-    .btn-ghost { background:rgba(255,255,255,.16); color:#fff; border:0; padding:6px 10px; font-size:.8rem; }
+    .btn-ghost { background:rgba(255,255,255,.16); color:#fff; border:0; padding:7px 11px; font-size:.8rem; white-space:nowrap; }
     .btn-minus { background:#fef2f2; border-color:#fca5a5; color:#b91c1c; }
     .btn-plus { background:#eff6ff; border-color:#93c5fd; color:#1d4ed8; }
     .btn-apply { background:#1f2937; color:#fff; border:0; padding:10px 14px; }
+    .group-title { font-size:.85rem; font-weight:800; color:var(--muted); margin:16px 2px 8px; }
+    .team-grid { display:grid; gap:10px; }
+    .team-btn {
+      width:100%; display:flex; justify-content:space-between; align-items:center;
+      padding:16px 18px; border:1px solid var(--border); border-left:7px solid #1f2937;
+      border-radius:14px; background:#fff; font-size:1.1rem; font-weight:900;
+      color:var(--text); cursor:pointer; box-shadow:0 4px 12px rgba(15,23,42,.04);
+      transition:transform .08s ease;
+    }
+    .team-btn:active { transform:scale(0.985); }
+    .team-btn-left { display:flex; align-items:center; gap:10px; }
+    .team-dot { width:12px; height:12px; border-radius:50%; display:inline-block; }
+    .team-arrow { color:#94a3b8; font-size:1rem; font-weight:700; }
     .cat-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
     .cat-title { font-size:1.05rem; font-weight:800; }
     .cat-score { font-size:1.35rem; font-weight:900; font-variant-numeric:tabular-nums; }
@@ -40,32 +54,49 @@
     .log-item { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #eef2f7; font-size:.88rem; }
     .log-item:last-child { border-bottom:0; }
     .meta { color:var(--muted); font-size:.78rem; margin-top:2px; }
-    .blocked { max-width:420px; margin:80px auto; text-align:center; padding:28px; }
-    .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#111827; color:#fff; padding:10px 16px; border-radius:999px; font-size:.88rem; font-weight:700; opacity:0; transition:opacity .2s; pointer-events:none; white-space:nowrap; }
+    .center-card { max-width:420px; margin:40px auto; text-align:center; padding:26px; }
+    .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#111827; color:#fff; padding:10px 16px; border-radius:999px; font-size:.88rem; font-weight:700; opacity:0; transition:opacity .2s; pointer-events:none; white-space:nowrap; z-index:50; }
     .toast.show { opacity:1; }
     .hidden { display:none !important; }
   </style>
 </head>
 <body>
   <header>
-    <h1 id="headerTitle">YM 팀 점수 입력</h1>
-    <button class="btn btn-ghost hidden" id="installBtn">앱 설치</button>
+    <h1 id="headerTitle">YM 팀 선택</h1>
+    <div class="header-actions">
+      <button class="btn btn-ghost hidden" id="switchTeamBtn">팀 변경</button>
+      <button class="btn btn-ghost hidden" id="installBtn">앱 설치</button>
+    </div>
   </header>
 
-  <main class="container" id="app">
-    <div class="card blocked">권한을 확인하는 중...</div>
-  </main>
+  <main class="container" id="app"></main>
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { TeamScoreSyncManager } from "./team-score-sync.js";
+    import { TeamScoreSyncManager, TEAM_ORDER, TEAM_META } from "./team-score-sync.js";
+
+    const SELECTED_TEAM_KEY = "ym_selected_team_id";
+    const HIDDEN_CATEGORIES = ["인터렉션", "추가점수"];
 
     const manager = new TeamScoreSyncManager();
     const appEl = document.getElementById("app");
     const headerTitle = document.getElementById("headerTitle");
+    const switchTeamBtn = document.getElementById("switchTeamBtn");
     const toastEl = document.getElementById("toast");
 
+    // 예전 #k=... 해시가 주소에 남아 있으면 정리
+    if (window.location.hash) {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+
+    let selectedTeamId = localStorage.getItem(SELECTED_TEAM_KEY) || "";
+    if (!TEAM_META[selectedTeamId]) selectedTeamId = "";
+
+    let mountedTeamId = "";
+    let isFirebaseReady = false;
+    let connectionError = false;
     let toastTimer = null;
+
     function showToast(msg, isError = false) {
       toastEl.textContent = msg;
       toastEl.style.background = isError ? "#dc2626" : "#111827";
@@ -76,36 +107,106 @@
 
     function esc(str = "") {
       return String(str).replace(/[&<>"']/g, (m) => ({
-        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
     }
 
-    function showBlocked(reason) {
-      headerTitle.textContent = "접근 제한";
+    function showError(reason) {
+      headerTitle.textContent = "연결 오류";
+      mountedTeamId = "";
+      switchTeamBtn.classList.add("hidden");
       appEl.innerHTML = `
-        <div class="card blocked">
-          <h2 style="margin:0 0 10px; font-size:1.2rem;">🔒 접근 권한이 없습니다</h2>
-          <p style="margin:0; color:#64748b; line-height:1.6;">${esc(reason)}</p>
+        <div class="card center-card">
+          <h2 style="margin:0 0 10px; font-size:1.15rem;">⚠️ 연결에 문제가 발생했습니다</h2>
+          <p style="margin:0 0 16px; color:#64748b; line-height:1.6;">${esc(reason)}</p>
+          <button class="btn btn-apply" id="retryBtn">다시 시도</button>
+        </div>
+      `;
+      document.getElementById("retryBtn").onclick = () => location.reload();
+    }
+
+    function showLoading(teamId) {
+      const meta = TEAM_META[teamId];
+      headerTitle.textContent = meta ? `${meta.label} 점수 입력` : "YM 팀 점수 입력";
+      mountedTeamId = "";
+      switchTeamBtn.classList.remove("hidden");
+      appEl.innerHTML = `
+        <div class="card center-card">
+          <div style="font-weight:800; margin-bottom:6px; color:${meta ? meta.color : "#1f2937"}">
+            ${meta ? esc(meta.label) : ""}
+          </div>
+          <p style="margin:0; color:#64748b;">점수 데이터를 불러오는 중...</p>
         </div>
       `;
     }
 
-    // 1. 주소창 해시(#k=토큰)를 읽는 즉시 주소창에서 제거
-    let token = "";
-    const hashMatch = window.location.hash.match(/k=([a-f0-9]+)/i);
-    if (hashMatch) {
-      token = hashMatch[1];
-      localStorage.setItem("ym_secret_team_token", token);
-      window.history.replaceState(null, "", window.location.pathname);
-    } else {
-      token = localStorage.getItem("ym_secret_team_token") || "";
+    function renderTeamButtons(groupCode) {
+      return TEAM_ORDER
+        .map((id) => TEAM_META[id])
+        .filter((meta) => meta.group === groupCode)
+        .map((meta) => `
+          <button class="team-btn" data-team-id="${meta.id}" style="border-left-color:${meta.color}">
+            <span class="team-btn-left">
+              <span class="team-dot" style="background:${meta.color}"></span>
+              <span>${esc(meta.label)}</span>
+            </span>
+            <span class="team-arrow">선택 ›</span>
+          </button>
+        `).join("");
     }
 
-    let mounted = false;
+    function showTeamSelector() {
+      selectedTeamId = "";
+      mountedTeamId = "";
+      localStorage.removeItem(SELECTED_TEAM_KEY);
+      headerTitle.textContent = "YM 팀 선택";
+      switchTeamBtn.classList.add("hidden");
+
+      appEl.innerHTML = `
+        <div class="card" style="text-align:center;">
+          <h2 style="margin:0 0 6px; font-size:1.2rem;">소속 팀을 선택해 주세요</h2>
+          <p style="margin:0; font-size:.86rem; color:#64748b;">
+            선택한 팀은 이 기기에 기억되며, 상단 <strong>팀 변경</strong>으로 바꿀 수 있습니다.
+          </p>
+        </div>
+
+        <div class="group-title">Journey (J)</div>
+        <div class="team-grid">${renderTeamButtons("J")}</div>
+
+        <div class="group-title">Trek (T)</div>
+        <div class="team-grid">${renderTeamButtons("T")}</div>
+      `;
+
+      appEl.querySelectorAll("[data-team-id]").forEach((btn) => {
+        btn.onclick = () => selectTeam(btn.dataset.teamId);
+      });
+    }
+
+    function selectTeam(teamId) {
+      if (!TEAM_META[teamId]) return;
+      selectedTeamId = teamId;
+      localStorage.setItem(SELECTED_TEAM_KEY, teamId);
+
+      if (connectionError) {
+        showError("서버에 연결하지 못했습니다. 네트워크를 확인하고 다시 시도해 주세요.");
+        return;
+      }
+
+      if (isFirebaseReady) {
+        updateDOM(manager.getTeam(teamId), manager.categoriesMeta);
+      } else {
+        showLoading(teamId);
+      }
+    }
+
+    switchTeamBtn.addEventListener("click", () => {
+      showTeamSelector();
+    });
 
     function mountShell(team) {
-      mounted = true;
+      mountedTeamId = team.id;
       headerTitle.textContent = `${team.label} 점수 입력`;
+      switchTeamBtn.classList.remove("hidden");
       const savedRecorder = localStorage.getItem("ym_recorder") || "";
 
       appEl.innerHTML = `
@@ -114,7 +215,7 @@
             <div style="font-size:.82rem; color:#64748b; font-weight:700;">
               ${team.group === "J" ? "Journey (J)" : "Trek (T)"} 실시간 합계
             </div>
-            <div style="font-size:1.35rem; font-weight:900; color:${team.color}">${team.label}</div>
+            <div style="font-size:1.35rem; font-weight:900; color:${team.color}">${esc(team.label)}</div>
           </div>
           <div class="total" id="teamTotal" style="color:${team.color}">0점</div>
         </div>
@@ -137,70 +238,77 @@
     }
 
     function updateDOM(team, categoriesMeta) {
-      if (!mounted) mountShell(team);
-      document.getElementById("teamTotal").textContent = `${team.totalScore.toLocaleString()}점`;
+      if (!team) return;
+      if (mountedTeamId !== team.id) mountShell(team);
+
+      const totalEl = document.getElementById("teamTotal");
+      if (totalEl) totalEl.textContent = `${team.totalScore.toLocaleString()}점`;
 
       const catList = document.getElementById("catList");
-      const drafts = {};
-      catList.querySelectorAll("[data-custom]").forEach((inp) => {
-        if (inp.value) drafts[inp.dataset.custom] = inp.value;
-      });
-
-      const hiddenCategories = ["인터렉션", "추가점수"];
-     const visibleCategories = categoriesMeta.filter(
-     (cat) => !hiddenCategories.includes(String(cat.name || "").trim())
-   );
-
-   catList.innerHTML = visibleCategories.map((cat) => {
-        const score = team.getCategoryScore(cat.id);
-        const step = Number(cat.step || 100);
-        return `
-          <div class="card">
-            <div class="cat-top">
-              <span class="cat-title">${esc(cat.name)}</span>
-              <span class="cat-score">${score.toLocaleString()}점</span>
-            </div>
-            <div class="actions">
-              <button class="btn btn-minus" data-cat="${cat.id}" data-delta="${-step}">-${step}</button>
-              <button class="btn btn-plus"  data-cat="${cat.id}" data-delta="${step}">+${step}</button>
-              <button class="btn btn-plus"  data-cat="${cat.id}" data-delta="${step * 2}">+${step * 2}</button>
-            </div>
-            <div class="custom-row">
-              <input type="number" inputmode="numeric" data-custom="${cat.id}"
-                     value="${esc(drafts[cat.id] || "")}" placeholder="직접 가감 (예: 1000 또는 -200)" />
-              <button class="btn btn-apply" data-apply="${cat.id}">반영</button>
-            </div>
-          </div>
-        `;
-      }).join("");
+      const visibleCategories = categoriesMeta.filter(
+        (cat) => !HIDDEN_CATEGORIES.includes(String(cat.name || "").trim())
+      );
 
       const submitDelta = async (catId, delta) => {
+        const activeTeam = manager.getTeam(selectedTeamId);
+        if (!activeTeam) return;
         const recorder = document.getElementById("recorderInput")?.value.trim() || "담당자";
         localStorage.setItem("ym_recorder", recorder);
         try {
-          const applied = await team.addPoints(catId, delta, recorder);
+          const applied = await activeTeam.addPoints(catId, delta, recorder);
           showToast(applied ? `${applied > 0 ? `+${applied}` : applied}점 반영됨` : "0점 미만 불가", !applied);
         } catch (err) {
-          showToast("권한이 만료되었거나 반영에 실패했습니다.", true);
+          showToast("점수 반영에 실패했습니다.", true);
         }
       };
 
-      catList.querySelectorAll("[data-cat]").forEach((btn) => {
-        btn.onclick = () => submitDelta(btn.dataset.cat, Number(btn.dataset.delta));
-      });
-      catList.querySelectorAll("[data-apply]").forEach((btn) => {
-        btn.onclick = async () => {
-          const inp = catList.querySelector(`[data-custom="${btn.dataset.apply}"]`);
-          const val = Number(inp?.value);
-          if (!val) return showToast("가감할 점수를 입력하세요.", true);
-          await submitDelta(btn.dataset.apply, val);
-          if (inp) inp.value = "";
-        };
+      const sig = visibleCategories.map((c) => `${c.id}:${c.name}:${c.step || 100}`).join("|");
+      if (catList.dataset.sig !== sig) {
+        catList.dataset.sig = sig;
+        catList.innerHTML = visibleCategories.map((cat) => {
+          const step = Number(cat.step || 100);
+          return `
+            <div class="card">
+              <div class="cat-top">
+                <span class="cat-title">${esc(cat.name)}</span>
+                <span class="cat-score" data-score="${cat.id}">0점</span>
+              </div>
+              <div class="actions">
+                <button class="btn btn-minus" data-cat="${cat.id}" data-delta="${-step}">-${step}</button>
+                <button class="btn btn-plus"  data-cat="${cat.id}" data-delta="${step}">+${step}</button>
+                <button class="btn btn-plus"  data-cat="${cat.id}" data-delta="${step * 2}">+${step * 2}</button>
+              </div>
+              <div class="custom-row">
+                <input type="number" inputmode="numeric" data-custom="${cat.id}"
+                       placeholder="직접 가감 (예: 1000 또는 -200)" />
+                <button class="btn btn-apply" data-apply="${cat.id}">반영</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        catList.querySelectorAll("[data-cat]").forEach((btn) => {
+          btn.onclick = () => submitDelta(btn.dataset.cat, Number(btn.dataset.delta));
+        });
+        catList.querySelectorAll("[data-apply]").forEach((btn) => {
+          btn.onclick = async () => {
+            const inp = catList.querySelector(`[data-custom="${btn.dataset.apply}"]`);
+            const val = Number(inp?.value);
+            if (!val) return showToast("가감할 점수를 입력하세요.", true);
+            await submitDelta(btn.dataset.apply, val);
+            if (inp) inp.value = "";
+          };
+        });
+      }
+
+      visibleCategories.forEach((cat) => {
+        const scoreEl = catList.querySelector(`[data-score="${cat.id}"]`);
+        if (scoreEl) scoreEl.textContent = `${team.getCategoryScore(cat.id).toLocaleString()}점`;
       });
 
       const logList = document.getElementById("logList");
       logList.innerHTML = team.logs.slice(0, 12).map((l) => {
-        const time = new Date(l.createdAt).toLocaleTimeString("ko-KR", { hour:"2-digit", minute:"2-digit" });
+        const time = new Date(l.createdAt).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
         return `
           <li class="log-item">
             <div>
@@ -218,8 +326,10 @@
       logList.querySelectorAll("[data-undo]").forEach((btn) => {
         btn.onclick = async () => {
           if (!confirm("이 입력을 취소할까요?")) return;
+          const activeTeam = manager.getTeam(selectedTeamId);
+          if (!activeTeam) return;
           try {
-            await team.undoLog(btn.dataset.undo);
+            await activeTeam.undoLog(btn.dataset.undo);
             showToast("입력이 취소되었습니다.");
           } catch {
             showToast("취소할 수 없습니다.", true);
@@ -228,22 +338,33 @@
       });
     }
 
-    // 2. 토큰 인증 및 본인 팀 실시간 구독
-    try {
-      const team = await manager.authenticateMobileToken(token);
-      manager.subscribeTeam(
-        team.id,
-        token,
-        (t, meta) => updateDOM(t, meta),
-        () => {
-          localStorage.removeItem("ym_secret_team_token");
-          showBlocked("관리자가 팀 링크를 재발급하여 기존 접근이 종료되었습니다. 새 링크를 요청하세요.");
-        }
-      );
-    } catch (err) {
-      localStorage.removeItem("ym_secret_team_token");
-      showBlocked("진행자에게 전달받은 팀 전용 링크로 접속해 주세요.");
+    // 1. 초기 화면 즉시 표시 (저장된 팀이 없으면 팀 선택 화면)
+    if (selectedTeamId) {
+      showLoading(selectedTeamId);
+    } else {
+      showTeamSelector();
     }
+
+    // 2. Firebase 익명 인증 및 실시간 구독
+    async function initSync() {
+      try {
+        await manager.ensureAnonymousAuth();
+        await manager.ensureInitialized();
+        manager.subscribeLive(() => {
+          isFirebaseReady = true;
+          if (selectedTeamId && TEAM_META[selectedTeamId]) {
+            updateDOM(manager.getTeam(selectedTeamId), manager.categoriesMeta);
+          }
+        });
+      } catch (err) {
+        console.error("Firebase 연결 실패:", err);
+        connectionError = true;
+        if (selectedTeamId) {
+          showError("서버에 연결하지 못했습니다. 네트워크를 확인하고 다시 시도해 주세요.");
+        }
+      }
+    }
+    initSync();
 
     // 3. PWA 서비스 워커 및 설치 버튼
     if ("serviceWorker" in navigator) {
