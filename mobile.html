@@ -368,7 +368,19 @@
 
     // 3. PWA 서비스 워커 및 설치 버튼
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
+      window.addEventListener("load", async () => {
+        try {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (const reg of regs) {
+            if (!reg.scope.endsWith("/mobile.html")) {
+              await reg.unregister();
+            }
+          }
+          await navigator.serviceWorker.register("./sw.js", { scope: "./mobile.html" });
+        } catch (err) {
+          console.error("SW 등록 오류:", err);
+        }
+      });
     }
     let deferredPrompt = null;
     const installBtn = document.getElementById("installBtn");
