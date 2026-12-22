@@ -1,12 +1,10 @@
-const CACHE_NAME = "ym-scoreboard-pwa-v4";
+const CACHE_NAME = "ym-scoreboard-pwa-v5";
 const ASSETS = [
-  "./",
-  "./index.html",
   "./mobile.html",
   "./team-score-sync.js",
   "./manifest.json",
-  "./awana_192.png",
-  "./awana_512.png"
+  "./awana-192.png",
+  "./awana-512.png"
 ];
 
 self.addEventListener("install", (event) => {
@@ -26,6 +24,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
+  if (event.request.mode === "navigate" && !url.pathname.endsWith("/mobile.html")) return;
 
   event.respondWith(
     fetch(event.request)
