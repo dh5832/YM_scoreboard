@@ -2,9 +2,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getAuth,
-  signInWithEmailAndPassword,
   signInAnonymously,
-  signOut,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
@@ -19,16 +17,13 @@ import {
   runTransaction
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-// 1. Firebase 콘솔에서 발급받은 설정값으로 교체하세요.
+// ※ 기존에 넣어 둔 본인 Firebase 설정값 5개로 교체하세요. (변수명 변경 금지)
 export const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyDTSlsQwI1mt-kHWre5rdkkR7jZoKk7q5Y",
-  authDomain: "ymscoreboard-788d4.firebaseapp.com",
-  databaseURL: "https://ymscoreboard-788d4-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "ymscoreboard-788d4",
-  storageBucket: "ymscoreboard-788d4.firebasestorage.app",
-  messagingSenderId: "537700704278",
-  appId: "1:537700704278:web:49e2c9140783a871619537",
-  measurementId: "G-YHJ80NZVW5"
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  databaseURL: "https://YOUR_PROJECT-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "YOUR_PROJECT",
+  appId: "YOUR_APP_ID"
 };
 
 export const TEAM_ORDER = ["redJ", "blueJ", "greenJ", "redT", "blueT", "greenT"];
@@ -68,7 +63,7 @@ export class TeamScore {
     this.label = meta.label;
     this.color = meta.color;
     this.manager = manager;
-    this.scores = {}; // { cat_0: 400, ... }
+    this.scores = {};
     this.logs = [];
   }
 
@@ -83,7 +78,6 @@ export class TeamScore {
     );
   }
 
-  // 본인 팀 셀만 트랜잭션으로 안전하게 증감 (다른 팀 경로 접근 불가)
   async addPoints(catId, delta, recorder = "담당자") {
     const numDelta = Number(delta);
     if (Number.isNaN(numDelta) || numDelta === 0) {
@@ -127,7 +121,7 @@ export class TeamScore {
 }
 
 /**
- * 전체 점수표 인증·비공개 토큰·실시간 동기화 관리 클래스
+ * 전체 점수표 익명 인증·비공개 토큰·실시간 동기화 관리 클래스
  */
 export class TeamScoreSyncManager {
   constructor(base = "ym_scoreboard") {
@@ -152,31 +146,38 @@ export class TeamScoreSyncManager {
     return TEAM_ORDER.map((id) => this.teams.get(id));
   }
 
-  // ==================== 관리자(PC 전체 점수판) 전용 ====================
-  onAdminAuthChange(callback) {
-    return onAuthStateChanged(this.auth, async (user) => {
-      if (!user || user.isAnonymous) return callback(false, null);
-      const adminSnap = await get(ref(this.db, `${this.base}/admins/${user.uid}`));
-      callback(adminSnap.val() === true, user);
+  // 기존 세션이 있으면 재사용하고, 없으면 익명 자동 로그인 (이메일·비밀번호 불필요)
+  ensureAnonymousAuth() {
+    if (this.auth.currentUser) return Promise.resolve(this.auth.currentUser);
+    return new Promise((resolve, reject) => {
+      let done = false;
+      let unsub = null;
+      unsub = onAuthStateChanged(
+        this.auth,
+        async (user) => {
+          if (done) return;
+          done = true;
+          if (unsub) unsub();
+          if (user) return resolve(user);
+          try {
+            const cred = await signInAnonymously(this.auth);
+            resolve(cred.user);
+          } catch (err) {
+            reject(err);
+          }
+        },
+        (err) => {
+          if (done) return;
+          done = true;
+          if (unsub) unsub();
+          reject(err);
+        }
+      );
     });
   }
 
-  async signInAdmin(email, password) {
-    const cred = await signInWithEmailAndPassword(this.auth, email.trim(), password);
-    const adminSnap = await get(ref(this.db, `${this.base}/admins/${cred.user.uid}`));
-    if (adminSnap.val() !== true) {
-      await signOut(this.auth);
-      throw new Error("관리자 권한이 없는 계정입니다.");
-    }
-    return cred.user;
-  }
-
-  async signOutAdmin() {
-    await signOut(this.auth);
-  }
-
   // 최초 실행 시 기본 항목 및 팀별 비공개 토큰 자동 생성
-  async ensureAdminInitialized() {
+  async ensureInitialized() {
     const metaSnap = await get(ref(this.db, `${this.base}/live/categoriesMeta`));
     if (!metaSnap.exists()) {
       const updates = {};
@@ -233,7 +234,7 @@ export class TeamScoreSyncManager {
 
     targets.forEach((teamId) => {
       const oldToken = current[teamId];
-      if (oldToken) updates[`${this.base}/teamTokens/${oldToken}`] = null; // 기존 토큰 즉시 삭제
+      if (oldToken) updates[`${this.base}/teamTokens/${oldToken}`] = null;
       const newToken = generateSecretToken();
       updates[`${this.base}/teamTokenByTeam/${teamId}`] = newToken;
       updates[`${this.base}/teamTokens/${newToken}`] = teamId;
@@ -242,7 +243,6 @@ export class TeamScoreSyncManager {
     await update(ref(this.db), updates);
   }
 
-  // 기존 dongju-scoreboard v2 JSON 구조로 변환
   toV2CurrentArray() {
     return this.categoriesMeta.map((cat) => {
       const scores = {};
@@ -257,7 +257,6 @@ export class TeamScoreSyncManager {
     });
   }
 
-  // PC 전체 점수판에서 직접 수정·초기화·복원한 데이터를 Firebase에 원자적 반영
   async pushV2CurrentArray(v2Array, interactionObj = null) {
     const metaPayload = {};
     const teamScoresPayload = {};
@@ -294,7 +293,8 @@ export class TeamScoreSyncManager {
     await update(ref(this.db), updates);
   }
 
-  subscribeAdmin(onUpdate) {
+  // PC 전체 점수판 실시간 구독
+  subscribeLive(onUpdate) {
     return onValue(ref(this.db, `${this.base}/live`), (snapshot) => {
       const live = snapshot.val() || {};
       const rawMeta = live.categoriesMeta || {};
@@ -332,20 +332,15 @@ export class TeamScoreSyncManager {
       throw new Error("유효한 팀 링크가 필요합니다.");
     }
 
-    // 관리자 세션이 남아있지 않다면 익명 인증으로 고유 UID 발급
-    if (!this.auth.currentUser) {
-      await signInAnonymously(this.auth);
-    }
-    const uid = this.auth.currentUser.uid;
+    const user = await this.ensureAnonymousAuth();
+    const uid = user.uid;
 
-    // 알고 있는 정확히 그 토큰 1건만 검증 (전체 목록 조회는 DB 규칙으로 차단됨)
     const tokenSnap = await get(ref(this.db, `${this.base}/teamTokens/${token}`));
     const teamId = tokenSnap.val();
     if (!teamId || !TEAM_META[teamId]) {
       throw new Error("만료되었거나 유효하지 않은 링크입니다.");
     }
 
-    // 서버 보안 규칙이 검증하는 세션 등록 (본인 팀 외 타 경로 읽기/쓰기 전면 차단)
     await set(ref(this.db, `${this.base}/sessions/${uid}`), {
       teamId,
       token,
@@ -355,7 +350,6 @@ export class TeamScoreSyncManager {
     return this.teams.get(teamId);
   }
 
-  // 본인 팀 경로만 구독 + 관리자가 토큰 폐기 시 즉시 세션 강제 종료
   subscribeTeam(teamId, token, onUpdate, onRevoked) {
     const team = this.teams.get(teamId);
     const unsubs = [];
