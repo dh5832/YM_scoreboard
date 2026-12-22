@@ -8,11 +8,12 @@
 
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#1f2937" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="YM 점수입력" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./awana_192.png" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./awana_192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./awana-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./awana-192.png" />
 
   <style>
     :root { --bg:#f4f7fb; --card:#fff; --border:#d7e0ea; --text:#1f2937; --muted:#64748b; }
@@ -89,7 +90,7 @@
       `;
     }
 
-    // 1. 주소창 해시(#k=토큰)를 읽는 즉시 주소창에서 제거 (링크 노출 차단)
+    // 1. 주소창 해시(#k=토큰)를 읽는 즉시 주소창에서 제거
     let token = "";
     const hashMatch = window.location.hash.match(/k=([a-f0-9]+)/i);
     if (hashMatch) {
