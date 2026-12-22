@@ -21,12 +21,9 @@ import {
 export const FIREBASE_CONFIG = {
   apiKey: "AIzaSyDTSlsQwI1mt-kHWre5rdkkR7jZoKk7q5Y",
   authDomain: "ymscoreboard-788d4.firebaseapp.com",
-  databaseURL: "https://ymscoreboard-788d4-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "ymscoreboard-788d4",
-  storageBucket: "ymscoreboard-788d4.firebasestorage.app",
-  messagingSenderId: "537700704278",
+  projectId: "ymscoreboard-788d4",  
   appId: "1:537700704278:web:49e2c9140783a871619537",
-  measurementId: "G-YHJ80NZVW5"
+  databaseURL: "https://ymscoreboard-788d4-default-rtdb.asia-southeast1.firebasedatabase.app"
 };
 
 export const TEAM_ORDER = ["redJ", "blueJ", "greenJ", "redT", "blueT", "greenT"];
