@@ -146,7 +146,12 @@
         if (inp.value) drafts[inp.dataset.custom] = inp.value;
       });
 
-      catList.innerHTML = categoriesMeta.map((cat) => {
+      const hiddenCategories = ["인터렉션", "추가점수"];
+     const visibleCategories = categoriesMeta.filter(
+     (cat) => !hiddenCategories.includes(String(cat.name || "").trim())
+   );
+
+   catList.innerHTML = visibleCategories.map((cat) => {
         const score = team.getCategoryScore(cat.id);
         const step = Number(cat.step || 100);
         return `
