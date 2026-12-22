@@ -2979,25 +2979,84 @@
 
         init();
         // ▼▼ Firebase(모바일 입력) → PC 점수판 즉시 반영용 연결 함수 ▼▼
-        window.reloadScoreboardFromStorage = function () {
-            // 1) localStorage에서 최신 점수·인터렉션 데이터 다시 읽기
-            //    ※ 본인 코드에 loadState() 같은 초기화 함수가 있다면 그 함수 1줄만 호출해도 됩니다.
-            const rawCurrent = localStorage.getItem(APP.keys.current);
-            const rawInteraction = localStorage.getItem(APP.keys.interaction);
+window.reloadScoreboardFromStorage = function () {
+    try {
+        const mainView = document.getElementById('mainView');
+        if (mainView && mainView.classList.contains('hidden')) return;
 
-            if (rawCurrent) {
-                // ※ 본인 코드의 현재 점수 배열 변수명으로 변경 (예: teamData / currentData / state.current)
-                teamData = JSON.parse(rawCurrent);
-            }
-            if (rawInteraction) {
-                // ※ 본인 코드의 인터렉션 객체 변수명으로 변경 (예: bottomData / interactionData / state.interaction)
-                bottomData = JSON.parse(rawInteraction);
-            }
+        const modal = document.getElementById('secretLinkModal');
+        if (modal && modal.style.display === 'flex') return;
 
-            // 2) 화면 다시 그리기 (본인 코드의 메인 표·인터렉션 표 렌더 함수명으로 변경)
-            renderTable();
-            renderInteraction();
+        const cur = JSON.parse(localStorage.getItem('dongju.scoreboard.current.v2') || '[]');
+        const inter = JSON.parse(localStorage.getItem('dongju.scoreboard.interaction.v2') || '{}');
+
+        const toNum = function (el) {
+            return Number((el ? el.textContent : '0').replace(/[^0-9-]/g, '')) || 0;
         };
+
+        const readTable = function (tbodyId, keys) {
+            return Array.from(document.querySelectorAll('#' + tbodyId + ' tr')).map(function (tr) {
+                const nameEl = tr.querySelector('.category-name');
+                const vals = tr.querySelectorAll('.score-val');
+                const scores = {};
+                keys.forEach(function (k, i) { scores[k] = toNum(vals[i]); });
+                return { name: nameEl ? nameEl.textContent.trim() : '', scores: scores };
+            });
+        };
+
+        const domJ = readTable('tableBodyJ', ['redJ', 'blueJ', 'greenJ']);
+        const domT = readTable('tableBodyT', ['redT', 'blueT', 'greenT']);
+        const indVals = document.querySelectorAll('#indBody .score-val');
+
+        const normCur = (Array.isArray(cur) ? cur : []).map(function (row) {
+            return { name: String(row.name || '').trim(), scores: row.scores || {} };
+        });
+
+        let same = domJ.length === normCur.length && domT.length === normCur.length;
+        if (same) {
+            for (let i = 0; i < normCur.length; i++) {
+                const r = normCur[i];
+                if (
+                    domJ[i].name !== r.name ||
+                    domT[i].name !== r.name ||
+                    domJ[i].scores.redJ !== Number(r.scores.redJ || 0) ||
+                    domJ[i].scores.blueJ !== Number(r.scores.blueJ || 0) ||
+                    domJ[i].scores.greenJ !== Number(r.scores.greenJ || 0) ||
+                    domT[i].scores.redT !== Number(r.scores.redT || 0) ||
+                    domT[i].scores.blueT !== Number(r.scores.blueT || 0) ||
+                    domT[i].scores.greenT !== Number(r.scores.greenT || 0)
+                ) {
+                    same = false;
+                    break;
+                }
+            }
+        }
+
+        if (same && indVals.length >= 3) {
+            same =
+                toNum(indVals[0]) === Number(inter.red || 0) &&
+                toNum(indVals[1]) === Number(inter.blue || 0) &&
+                toNum(indVals[2]) === Number(inter.green || 0);
+        }
+
+        if (same) return;
+
+        // 무한 새로고침 방지
+        const sig = JSON.stringify({ c: normCur, i: inter });
+        const prevSig = sessionStorage.getItem('ym_last_reload_sig');
+        const prevAt = Number(sessionStorage.getItem('ym_last_reload_at') || 0);
+        if (prevSig === sig && Date.now() - prevAt < 5000) return;
+
+        clearTimeout(window.__ymReloadTimer);
+        window.__ymReloadTimer = setTimeout(function () {
+            sessionStorage.setItem('ym_last_reload_sig', sig);
+            sessionStorage.setItem('ym_last_reload_at', String(Date.now()));
+            location.reload();
+        }, 250);
+    } catch (e) {
+        console.error('점수판 갱신 오류:', e);
+    }
+};
     </script>
     <!-- ▼▼ [추가 1] 비인가 접근 차단용 관리자 잠금 화면 ▼▼ -->
     <div id="adminLockScreen" style="position:fixed; inset:0; z-index:10000; background:#f4f7fb; display:flex; align-items:center; justify-content:center; padding:16px;">
