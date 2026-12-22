@@ -19,11 +19,14 @@ import {
 
 // ※ 기존에 넣어 둔 본인 Firebase 설정값 5개로 교체하세요. (변수명 변경 금지)
 export const FIREBASE_CONFIG = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  databaseURL: "https://YOUR_PROJECT-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "YOUR_PROJECT",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyDTSlsQwI1mt-kHWre5rdkkR7jZoKk7q5Y",
+  authDomain: "ymscoreboard-788d4.firebaseapp.com",
+  databaseURL: "https://ymscoreboard-788d4-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "ymscoreboard-788d4",
+  storageBucket: "ymscoreboard-788d4.firebasestorage.app",
+  messagingSenderId: "537700704278",
+  appId: "1:537700704278:web:49e2c9140783a871619537",
+  measurementId: "G-YHJ80NZVW5"
 };
 
 export const TEAM_ORDER = ["redJ", "blueJ", "greenJ", "redT", "blueT", "greenT"];
