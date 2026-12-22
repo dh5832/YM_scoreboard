@@ -1,11 +1,17 @@
-const CACHE_NAME = "ym-scoreboard-v1";
-const APP_SHELL = ["./", "./index.html", "./manifest.json"];
+const CACHE_NAME = "ym-scoreboard-pwa-v3";
+const ASSETS = [
+  "./",
+  "./index.html",
+  "./mobile.html",
+  "./team-score-sync.js",
+  "./manifest.json",
+  "./awana_192.png",
+  "./awana_512.png"
+];
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
-  );
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
 });
 
 self.addEventListener("activate", (event) => {
@@ -19,18 +25,14 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
-
-  // Firebase 등 외부 API 요청 및 GET 외 요청은 캐시 제외
-  if (event.request.method !== "GET" || url.origin !== self.location.origin) {
-    return;
-  }
+  if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
 
   event.respondWith(
     fetch(event.request)
-      .then((response) => {
-        const cloned = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, cloned));
-        return response;
+      .then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        return res;
       })
       .catch(() => caches.match(event.request))
   );
